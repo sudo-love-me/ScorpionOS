@@ -1,0 +1,55 @@
+# ScorpionOS Engineering Baseline
+
+- Document ID: GOV-BASE-001
+- Status: Draft
+- Owner: Project owner
+- Approver: Project owner
+- Created: 2026-12-30
+- Updated: 2026-12-30
+
+## Purpose
+
+Define the minimum evidence required before ScorpionOS advances from its Rust workspace foundation to a bootable distribution image.
+
+## Authoritative records
+
+- Source code and accepted engineering documents: this Git repository.
+- Work tracking: GitHub Issues and Pull Requests.
+- Automated verification: GitHub Actions runs attached to exact commits.
+- Architecture decisions: `docs/decisions/`.
+- Phase plans: `docs/roadmap/`.
+
+## Acceptance principles
+
+1. A task is complete only when its stated acceptance criteria have evidence.
+2. A successful compile or CI run does not establish runtime correctness or security.
+3. AI-generated changes require review of the complete diff, tests, dependencies, and documentation by the project owner.
+4. No secrets, private keys, recovery keys, credentials, or personal data may be committed.
+5. High-impact changes require a documented rollback or recovery procedure.
+6. The internal ThinkPad SSD must not be modified during development validation.
+
+## Current verified baseline
+
+Commit: `42e3f119b1780725b7624a0013ff014694a06637`
+
+GitHub Actions run: [Rust checks #25](https://github.com/sudo-love-me/ScorpionOS/actions/runs/52722350621)
+
+Observed result:
+- `cargo fmt --all -- --check`: passed.
+- `cargo clippy --workspace --all-targets -- -D warnings`: passed.
+- `cargo test --workspace --locked`: passed.
+
+This evidence applies only to the recorded commit and the checks listed above. It does not establish image-build, boot, hardware, encryption, installer, or security-control readiness.
+
+## Open controls
+
+- Add dependency vulnerability and license policy enforcement.
+- Enable and verify GitHub secret scanning and push protection where available.
+- Configure Dependabot for Cargo and GitHub Actions.
+- Configure protected-branch rules requiring successful checks and human approval.
+- Establish a reproducible local build environment and capture its exact tool versions.
+- Establish image-build, VM-boot, and hardware test procedures before producing or installing an image.
+
+## Change control
+
+Changes to architecture, boot flow, storage layout, encryption, update trust, privilege boundaries, or installer disk operations require a reviewable change record and explicit project-owner approval before destructive execution.
