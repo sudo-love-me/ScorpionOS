@@ -11,7 +11,7 @@ Produce the smallest practical ScorpionOS live ISO to validate the Debian `live-
 
 ## Deliberate exclusions
 
-The first prototype contains no desktop environment, Tor customization, persistence, cybersecurity toolkit, installer, non-free firmware, or third-party repositories. It is not intended for sensitive activity. It does not yet implement ScorpionOS amnesia, network isolation, traffic policy, or hardened user-session controls.
+The first prototype contains no desktop environment, Tor customization, persistence, cybersecurity toolkit, installer, non-free firmware, or third-party repositories. The build explicitly uses Debian's `main` archive, disables installer and firmware inclusion, and ignores system-wide live-build defaults. It is not intended for sensitive activity. It does not yet implement ScorpionOS amnesia, network isolation, traffic policy, or hardened user-session controls.
 
 ## Build isolation
 
@@ -34,12 +34,21 @@ Run inside the disposable guest, from the repository checkout:
 ```bash
 sudo apt-get update
 sudo apt-get install --no-install-recommends live-build ca-certificates git
+```
+
+Before building, inspect the guest's APT sources and verify that they point only to official Debian Trixie repositories and the `main` component. Do not proceed if a third-party or non-free component is configured.
+
+Then run:
+
+```bash
 sudo bash scripts/build-live-image.sh
 ```
 
-The script refuses non-root execution, non-Debian/Trixie systems, non-amd64 guests, missing `live-build`, relative output paths, and non-empty build directories. The default output directory is `/var/tmp/scorpionos-live-build`. To use another absolute path, set `SCORPIONOS_BUILD_DIR` to a new, empty directory. The script does not automatically clean or delete an existing build directory.
+The script refuses non-root execution, non-Debian/Trixie systems, non-amd64 guests, missing `live-build`, output paths outside its dedicated `/var/tmp/scorpionos-live-build*` namespace, symbolic-link build directories, and non-empty build directories. The default output directory is `/var/tmp/scorpionos-live-build`. To run a separate build, set `SCORPIONOS_BUILD_DIR` to a new named sibling such as `/var/tmp/scorpionos-live-build-second`. The script does not automatically clean or delete an existing build directory.
 
-`lb build` downloads packages from the guest's configured Debian repositories and writes generated files only inside the dedicated guest build directory. Review the effective APT source configuration before running it. Stop if any non-Debian or non-main source is present.
+The script runs `lb config` once in a fresh build directory with explicit Debian 13, amd64, live-system, ISO-hybrid, `main`-only, signed APT metadata, no installer, no firmware, no recommended packages, and no system-wide live-build defaults. It then runs `lb build`. The package list is maintained in `config/package-lists/scorpionos-base.list.chroot`.
+
+`lb build` downloads packages from the guest's configured Debian repositories and writes generated files only inside the dedicated guest build directory. Review the effective APT source configuration before running it.
 
 ## Artifact checks
 
