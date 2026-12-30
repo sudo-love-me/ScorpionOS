@@ -82,7 +82,8 @@ Each approval request must state exact scope, benefit, risks, affected data/devi
 | Decision | Direction | Status |
 |---|---|---|
 | Primary product | Tails-inspired, privacy-first live OS | **Approved 2026-12-30** |
-| Base distribution | Debian Stable | Approved direction; release/image builder to validate |
+| Base distribution | Debian Stable (Debian 13 Trixie current baseline) | Approved direction; lifecycle tracking required |
+| Image builder | Debian `live-build` first prototype candidate | [ADR 0006](../decisions/0006-debian-live-image-builder-selection.md) Proposed; accept only after prototype evidence and owner review |
 | Network | Tor-first with fail-closed enforcement | Approved direction; design and tests pending |
 | Session | Amnesic by default; no internal-drive auto-mount/write | Approved direction; implementation pending |
 | Persistence | Optional encrypted, feature-scoped, off by default | Approved direction; detailed design and activation gated |
