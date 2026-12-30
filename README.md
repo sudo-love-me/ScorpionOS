@@ -4,7 +4,7 @@
 
 > **Status: Pre-alpha — Phase 0.** ScorpionOS is under active architecture and foundation development. It is not ready for daily use or installation on a primary computer.
 
-ScorpionOS aims to combine a polished, approachable desktop experience with Linux hardware compatibility, privacy, security, and customization. The initial platform direction is a Fedora-based Linux distribution using KDE Plasma on Wayland. Rust will be preferred for new system components where it offers a clear safety or maintainability benefit.
+ScorpionOS aims to combine a polished, approachable desktop experience with Linux hardware compatibility, privacy, security, and customization. The initial platform direction is a Fedora-based Linux distribution using KDE Plasma on Wayland. Its approved implementation strategy is **Rust-first, Linux-compatible, and C/C++-interoperable**: Rust is preferred for suitable new ScorpionOS-owned system components, while mature upstream C/C++ and Qt/KDE components are retained. See [ADR 0003](docs/decisions/0003-language-strategy.md) for the complete language roles and security rules.
 
 ## Project goals
 
@@ -21,7 +21,7 @@ ScorpionOS aims to combine a polished, approachable desktop experience with Linu
 | Base | Fedora Linux |
 | Desktop | KDE Plasma / Wayland |
 | Kernel | Fedora-supported Linux kernel |
-| System language | Rust for new components where appropriate |
+| Language strategy | Rust-first; upstream C/C++, Qt/QML, and minimal architecture-specific Assembly retained where appropriate |
 | Image build | Evaluate mkosi and Fedora image-building tools |
 | Storage | Btrfs evaluation |
 | Encryption | LUKS2 for installed systems |
@@ -30,6 +30,11 @@ ScorpionOS aims to combine a polished, approachable desktop experience with Linu
 | Boot | Established UEFI boot chain; no custom bootloader initially |
 
 These are proposed decisions, not a claim that all features are implemented.
+
+## Engineering direction and documentation
+
+- [ADR 0003 — Approved language strategy](docs/decisions/0003-language-strategy.md)
+- [Documentation alignment plan for the language strategy](docs/governance/DOCUMENTATION_ALIGNMENT_LANGUAGE_STRATEGY.md)
 
 ## Development roadmap
 
