@@ -1,25 +1,30 @@
-# Phase 06 — Networking and Connectivity
+# Phase 06 — Networking and Tor Enforcement
 
-**Status:** Planned  
+**Status:** Planned — security-critical  
 **Depends on:** Phases 03 and 05  
-**Exit gate:** Stable connectivity with explicit firewall and privacy behavior.
+**Exit gate:** Supported application traffic is Tor-routed or blocked, with measured leak tests.
 
 ## Work packages
-1. NetworkManager profiles for Ethernet, Wi-Fi, hotspots and VPN.
-2. Wi-Fi chipset/driver compatibility, WPA2/WPA3, certificate validation and safe roaming.
-3. Bluetooth pairing, device trust, visibility and service exposure.
-4. Host firewall defaults, loopback/local service policy, inbound deny-by-default and IPv6 coverage.
-5. DNS resolver, DNS-over-TLS/HTTPS options, captive portal behavior and leak tests.
-6. VPN integration and kill-switch design; avoid claiming anonymity from VPN use.
-7. Proxy, time sync, network diagnostics and offline mode.
-8. MAC randomization policy and compatibility trade-offs.
-9. Network namespace/sandbox profiles for risky applications and AI tools.
+
+1. Establish Tor-first routing as the default network policy for supported applications.
+2. Design privileged network enforcement and isolation so unprivileged users cannot change routes or bypass Tor.
+3. Define application allowlists/profiles and safe treatment of applications that cannot use Tor.
+4. Define DNS handling, IPv4/IPv6 policy, UDP behavior, time synchronization, local network access, and captive portal workflow.
+5. Ensure Tor failure blocks protected traffic; no silent direct-network fallback.
+6. Evaluate bridges and pluggable transports for restrictive networks, with safe configuration and clear status.
+7. Configure firewall defaults, loopback/local services, inbound deny-by-default, and IPv6 coverage.
+8. Test DNS, WebRTC, IPv6, UDP, application bypass, startup race, reconnect, sleep/resume, and Tor process failure.
+9. Separate network diagnostics from anonymity claims; document what metadata remains visible.
+10. Keep VPN/proxy support out of the default path unless threat-reviewed; do not stack services without a clear design.
 
 ## Owner approvals
-Opening inbound ports, enabling remote access, changing firewall defaults, sending diagnostic traffic, third-party DNS/VPN providers and MAC randomization exceptions.
+
+Any direct-network exception, local-network exposure, third-party DNS/VPN provider, persistent network identity, remote administration, or firewall weakening.
 
 ## Acceptance criteria
-- Firewall rules tested for IPv4 and IPv6.
-- No unnecessary listening services.
-- Wi-Fi credentials are not exposed in logs or unprotected files.
-- VPN failure and DNS leak behavior are tested and documented.
+
+- All supported protected traffic is routed through Tor or blocked.
+- No DNS/IPv6 or startup race leak in the defined test suite.
+- Tor failure produces fail-closed behavior.
+- Exceptions are documented, narrow, visible, and testable.
+- Privacy claims accurately describe remaining metadata and limitations.
