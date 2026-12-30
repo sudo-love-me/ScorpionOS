@@ -46,6 +46,8 @@ Amnesia is not proof that no trace exists. Firmware, UEFI variables, RAM remanen
 
 The **[Master Development Roadmap](docs/roadmap/MASTER_ROADMAP.md)** links to a dedicated plan for every phase. Roadmap phases are plans, not completed features. A phase is complete only after its acceptance criteria are tested and documented.
 
+All device testing must follow the [Device Test Readiness and First-Attempt Success Gate](docs/governance/DEVICE_TEST_READINESS.md): testing is conducted in planned batches, with at least a 90% evidence-based engineering confidence estimate before a batch starts. The threshold is not a guarantee and does not replace owner approval for risky operations.
+
 ## Safety notice
 
 Initial development uses source review and disposable virtual machines. No physical USB writing, firmware change, internal disk modification, or installation is authorized by this architecture approval. ScorpionOS must not auto-mount the host's internal storage in its amnesic profile.
