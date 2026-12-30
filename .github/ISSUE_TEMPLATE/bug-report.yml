@@ -1,0 +1,58 @@
+name: Bug report
+description: Report a reproducible ScorpionOS defect.
+title: "[BUG] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include passwords, tokens, private keys, personal data, or vulnerability exploit details.
+        For suspected security vulnerabilities, follow SECURITY.md and use a private channel.
+  - type: input
+    id: summary
+    attributes:
+      label: Summary
+      description: A concise description of the defect.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Include exact commands and non-sensitive inputs where possible.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: ScorpionOS commit/version, host OS, hardware or VM, and toolchain if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sanitized logs and evidence
+      description: Remove secrets, identifiers, and personal data before posting.
+    validations:
+      required: false
+  - type: input
+    id: requirement
+    attributes:
+      label: Related requirement or test ID
+      placeholder: "REQ-... or TEST-..."
+    validations:
+      required: false
