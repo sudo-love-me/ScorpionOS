@@ -45,7 +45,7 @@ ScorpionOS is experimental. Do not install it on a machine containing important 
 
 ## Contributing
 
-Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) before submitting changes or reporting a vulnerability. These policy documents define the current contribution and vulnerability-reporting process.
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) before submitting changes or reporting a vulnerability. These policy documents define the current contribution and vulnerability-reporting process. Repository administrators should also use the [Repository Security Posture Baseline](docs/security/REPOSITORY_SECURITY_POSTURE.md) to configure and verify GitHub security controls.
 
 ## Licensing
 
