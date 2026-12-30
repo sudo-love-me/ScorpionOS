@@ -1,0 +1,12 @@
+[package]
+name = "scorpion-config"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+scorpion-core = { path = "../scorpion-core" }
