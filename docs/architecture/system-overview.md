@@ -10,9 +10,20 @@ existing hardware drivers, systemd, NetworkManager, SELinux, and established
 desktop infrastructure provide the platform foundation. KDE Plasma on Wayland
 is the initial desktop environment.
 
-New ScorpionOS services and utilities should use Rust where it provides a
-measurable safety or maintenance benefit. Rewriting mature components solely
-to increase Rust usage is not a project objective.
+The implementation strategy is **Rust-first, Linux-compatible, and C/C++
+interoperable**. Rust is preferred for new ScorpionOS-owned services,
+utilities, validation libraries, and security-sensitive components where
+technically appropriate. C remains part of the kernel, driver, and low-level
+upstream ecosystem; C++ remains part of KDE/Qt and other mature components.
+QML provides declarative desktop UI, with JavaScript limited to UI behavior.
+Bash and Python are used for controlled tooling and non-privileged automation.
+Minimal x86-64 assembly is allowed only where architecture-specific operations
+require it.
+
+The project does not require Rust-only implementation and will not rewrite
+mature upstream components solely to increase Rust usage. See the
+[Language Strategy](language-strategy.md) and
+[ADR 0003](../decisions/0003-language-and-implementation-boundaries.md).
 
 ## Trust domains
 
