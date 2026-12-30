@@ -1,28 +1,33 @@
 # Phase 07 — Security Architecture and Hardening
 
-**Status:** Planned  
+**Status:** Planned — privacy and security critical  
 **Depends on:** Phases 03–06  
-**Exit gate:** Reviewed security baseline with test evidence and recovery procedures.
+**Exit gate:** Threat-reviewed security baseline with evidence for amnesia, Tor enforcement, persistence, and supply-chain controls.
 
 ## Work packages
-1. SELinux enforcing policy, audit review and targeted policy authoring; no broad disablement to hide denials.
-2. Secure Boot chain, signed kernels/modules, boot integrity and measured boot capability assessment.
-3. LUKS2 at-rest encryption, secret handling and recovery-key protection.
-4. Least privilege, sudo/polkit policy, service hardening, capabilities, namespaces, seccomp and cgroups.
-5. Application isolation via Flatpak portals and other supported sandbox mechanisms.
-6. Firewall, network isolation, DNS leak and exposed-service review.
-7. Kernel hardening options chosen against hardware and compatibility evidence.
-8. Secure update verification, rollback protections and key rotation.
-9. Vulnerability intake, severity triage, patch SLAs, incident response and security advisories.
-10. Fuzz parsers, file handlers, IPC boundaries, installer inputs and privileged service interfaces.
-11. Threat-led penetration tests and independent review before stable release.
+
+1. Define a formal threat model for live use, physical access, malicious hosts/peripherals, network observers, firmware, memory remanence, and supply-chain compromise.
+2. Apply least privilege, service hardening, capabilities, namespaces, seccomp, cgroups, and application sandboxing.
+3. Establish Secure Boot support, signed boot components, integrity checks, and recovery behavior.
+4. Enforce the no-internal-write policy: no automatic mounts, internal swap, hibernation, logs, crash dumps, caches, or indexing.
+5. Define RAM-backed session storage and shutdown cleanup; document limitations of memory clearing.
+6. Enforce Tor routing and fail-closed network behavior, including DNS and IPv6.
+7. Protect persistence using encryption, feature-scoped storage, explicit activation, and recovery design.
+8. Verify package and update signatures, repository trust, rollback protections, and key rotation.
+9. Review sandboxing and isolation for dual-use cybersecurity tools and malware-analysis workflows.
+10. Establish vulnerability intake, severity triage, patch SLAs, incident response, and security advisories.
+11. Fuzz parsers, image/persistence metadata, IPC boundaries, and privileged service interfaces.
+12. Conduct threat-led testing and independent review before public privacy claims.
 
 ## Owner approvals
-Any security control reduction, SELinux permissive/disabled mode, broad sandbox exception, unsigned kernel/module, key replacement, or external telemetry.
+
+Any security-control reduction, direct-network exception, internal-disk mount, persistence activation, unsigned component, key replacement, telemetry, or broad sandbox exception.
 
 ## Acceptance criteria
-- SELinux enforcing in release profile with no unexplained high-risk denials.
-- No critical/high unresolved findings without a written risk acceptance.
-- Privileged APIs validate authorization and all input.
-- Update signature and rollback tests pass.
-- Incident and recovery procedures are rehearsed.
+
+- No critical/high unresolved findings without documented owner risk acceptance.
+- Internal-drive no-write behavior is measured in defined tests.
+- Tor fail-closed and leak tests pass.
+- Persistence is disabled by default and encryption/recovery behavior is tested.
+- Privileged APIs validate authorization and inputs independently.
+- Public claims are limited to measured and reviewed behavior.
