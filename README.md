@@ -20,8 +20,9 @@ ScorpionOS is designed primarily as an amnesic live operating system that boots 
 
 | Area | Direction |
 | --- | --- |
-| Base | Debian Stable (proposed; exact release and support policy to be recorded at implementation) |
+| Base | Debian Stable; Debian 13 Trixie is the current baseline, subject to lifecycle tracking |
 | Primary product | Amnesic live USB environment |
+| Image builder | Debian `live-build` is the preferred first prototype candidate; proposed, not yet accepted ([ADR 0006](docs/decisions/0006-debian-live-image-builder-selection.md)) |
 | Desktop | KDE Plasma remains a candidate; evaluate against GNOME for resource use, accessibility, security integration, and maintainability |
 | Kernel | Debian-supported Linux kernel |
 | Networking | Tor-first; enforced routing, DNS/IPv6 leak testing, and fail-closed behavior |
@@ -45,6 +46,8 @@ Amnesia is not proof that no trace exists. Firmware, UEFI variables, RAM remanen
 ## Development roadmap
 
 The **[Master Development Roadmap](docs/roadmap/MASTER_ROADMAP.md)** links to a dedicated plan for every phase. Roadmap phases are plans, not completed features. A phase is complete only after its acceptance criteria are tested and documented.
+
+**Current engineering focus — Phase 02:** prepare a minimal Debian 13 amd64 live-image prototype using the proposed `live-build` workflow. The first prototype excludes the desktop, Tor customization, persistence, cybersecurity toolkit, installer, non-free firmware, and third-party repositories. It must be built and boot-tested only in disposable virtual machines, with no host block devices or physical USB passthrough. The builder selection remains provisional until build provenance, package manifest, artifact hash, second-build comparison, and QEMU/OVMF boot evidence are reviewed. See [Phase 02 — Base Distribution and Image Pipeline](docs/roadmap/phases/02-base-distribution-image-pipeline.md) and [ADR 0006](docs/decisions/0006-debian-live-image-builder-selection.md).
 
 All device testing must follow the [Device Test Readiness and First-Attempt Success Gate](docs/governance/DEVICE_TEST_READINESS.md): testing is conducted in planned batches, with at least a 90% evidence-based engineering confidence estimate before a batch starts. The threshold is not a guarantee and does not replace owner approval for risky operations.
 
