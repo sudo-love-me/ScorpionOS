@@ -1,0 +1,15 @@
+/target/
+/build-output/
+*.iso
+*.img
+*.qcow2
+*.raw
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.DS_Store
+Thumbs.db
