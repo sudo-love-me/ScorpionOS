@@ -31,14 +31,13 @@ ScorpionOS aims to combine a polished, approachable desktop experience with Linu
 
 These are proposed decisions, not a claim that all features are implemented.
 
-## Development phases
+## Development roadmap
 
-1. **Phase 0 — Foundation:** architecture, threat model, repository, Rust workspace, build pipeline, and VM boot validation.
-2. **Phase 1 — Alpha image:** minimal bootable image, branded desktop baseline, and live USB testing.
-3. **Phase 2 — Desktop experience:** Scorpion shell integrations, launcher, dock, settings, and system utilities.
-4. **Phase 3 — Security:** encryption, access control, signed updates, recovery, and rollback testing.
-5. **Phase 4 — Compatibility:** hardware validation, installer, application packaging, and Windows application compatibility evaluation.
-6. **Experimental kernel:** separate research track; not part of the production system until it meets explicit reliability and compatibility gates.
+The complete programme is maintained in the **[Master Development Roadmap](docs/roadmap/MASTER_ROADMAP.md)**. It links to a dedicated plan for every phase, with work packages, owner approvals, dependencies, and acceptance criteria.
+
+The roadmap covers the full operating-system lifecycle: governance, engineering foundation, distribution and image builds, UEFI boot and hardware, storage and recovery, core services, networking, security, desktop UX, applications, installation, local research and defensive cybersecurity AI, Amnesiac USB Mode, quality and accessibility, release engineering, hardware expansion, and long-term platform research.
+
+Roadmap phases are plans, not completed features. A phase is complete only after its acceptance criteria are tested and documented. Destructive or security-sensitive changes require explicit owner approval.
 
 ## Safety notice
 
@@ -46,11 +45,11 @@ ScorpionOS is experimental. Do not install it on a machine containing important 
 
 ## Contributing
 
-Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) before submitting changes or reporting a vulnerability. These policy documents will be added in the foundation milestone.
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) before submitting changes or reporting a vulnerability. These policy documents define the current contribution and vulnerability-reporting process.
 
 ## Licensing
 
-Original source code and build configuration are intended to be licensed under Apache-2.0. Documentation is intended to use CC BY 4.0. Third-party components retain their upstream licenses; their license and attribution requirements must be respected. The repository's license files and notices will define the exact scope.
+Original source code and build configuration are intended to be licensed under Apache-2.0. Documentation is intended to use CC BY 4.0. Third-party components retain their upstream licenses; their license and attribution requirements must be respected. See the repository's license files and notices for the current scope.
 
 ## Acknowledgements
 
