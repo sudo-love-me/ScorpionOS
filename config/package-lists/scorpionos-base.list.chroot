@@ -1,0 +1,10 @@
+# ScorpionOS first-boot prototype package set
+# Debian 13 (Trixie), amd64, main archive only.
+# Keep this list intentionally small. No desktop, Tor, persistence, installer,
+# non-free firmware, third-party repositories, or offensive security tooling.
+ca-certificates
+live-boot
+live-config
+live-config-systemd
+linux-image-amd64
+systemd-sysv
