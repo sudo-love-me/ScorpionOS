@@ -19,6 +19,12 @@ mod tests {
 
     #[test]
     fn preserves_identifiers() {
-        assert_eq!(PciId::new(0x8086, 0x24fd), PciId { vendor: 0x8086, device: 0x24fd });
+        assert_eq!(
+            PciId::new(0x8086, 0x24fd),
+            PciId {
+                vendor: 0x8086,
+                device: 0x24fd
+            }
+        );
     }
 }
