@@ -2,7 +2,7 @@
 
 **Status:** Proposed for owner review  
 **Scope:** ScorpionOS requirements, risks, architecture decisions, implementation changes, tests, and evidence  
-**Related records:** [Requirements register](requirements.csv), [Traceability matrix](REQUIREMENTS_TRACEABILITY_MATRIX.csv), [Test register](../verification/TEST_REGISTER.csv), [Risk register](../security/RISK_REGISTER.csv), [Master roadmap](../roadmap/MASTER_ROADMAP.md)
+**Related records:** [Requirements register](../requirements/requirements.csv), [Traceability matrix](../requirements/REQUIREMENTS_TRACEABILITY_MATRIX.csv), [Test register](../verification/TEST_REGISTER.csv), [Risk register](../security/RISK_REGISTER.csv), [Master roadmap](../roadmap/MASTER_ROADMAP.md)
 
 ## 1. Purpose
 
