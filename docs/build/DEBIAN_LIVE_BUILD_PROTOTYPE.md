@@ -17,14 +17,14 @@ The first prototype contains no desktop environment, Tor customization, persiste
 
 The build must run inside a disposable Debian 13 amd64 virtual machine. Do not run the image build directly on the Windows host or against a physical disk. Do not attach host block devices, pass through USB storage, or expose writable host folders to the build VM. Keep the VM network limited to the access required for Debian package retrieval; do not add third-party repositories.
 
-Suggested initial VM allocation for planning only: 4 vCPUs, 8 GiB RAM, and a dynamically allocated 64 GiB virtual disk. Confirm available host storage and virtualization support before creating it. The VM disk must be a new file in an explicitly selected location and must not overlap a physical disk or partition. These are planning values, not an instruction to create or resize a disk.
+For the current 16 GiB-RAM ThinkPad with 111 GB free on its 237 GB internal volume, use a conservative planning target of 4 vCPUs, 6 GiB RAM, and a dynamically allocated 48 GiB virtual disk. A dynamic disk does not consume its full maximum immediately, but can grow toward that limit. If it reached 48 GiB, approximately 63 GB of the currently free host space would remain before accounting for other host changes. Keep at least 30 GB free on the Windows volume; stop and reassess if free space approaches that reserve. Confirm virtualization support and the exact VM storage location before creating it. The VM disk must be a new file in an explicitly selected location and must not overlap a physical disk or partition. These are planning values, not an instruction to create or resize a disk.
 
 ## Build prerequisites
 
 - Debian 13 (Trixie) amd64 guest.
 - `live-build`, `ca-certificates`, `git`, `bash`, `coreutils`, `findutils`, and `dpkg` installed from Debian's `main` archive.
 - Network access to configured Debian package mirrors.
-- At least 8 GiB guest RAM and sufficient free virtual-disk capacity for package caches and generated artifacts.
+- 6 GiB guest RAM for the planned allocation and sufficient free virtual-disk capacity for package caches and generated artifacts.
 - A clean checkout of the ScorpionOS prototype branch.
 
 ## Build procedure
