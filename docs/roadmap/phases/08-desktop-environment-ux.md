@@ -2,25 +2,28 @@
 
 **Status:** Planned  
 **Depends on:** Phases 02 and 05; security baseline from Phase 07  
-**Exit gate:** Consistent, accessible, performant desktop shell.
+**Exit gate:** Consistent, accessible, performant desktop that exposes security state without weakening enforcement.
 
 ## Work packages
-1. Establish visual design system: typography, spacing, iconography, motion, color tokens, light/dark themes.
-2. KDE Plasma on Wayland baseline; document upstream components versus ScorpionOS customizations.
-3. Login/lock screen, session startup, wallpaper, panels, dock/task switcher and notification center.
-4. Launcher/search, settings/control center, file manager, window management and virtual desktops.
-5. Quick settings for Wi-Fi, Bluetooth, audio, display, power, VPN and privacy.
-6. Native-feeling dialogs, file pickers, permission prompts and app installation flows.
-7. Keyboard shortcuts, touchpad gestures, multi-monitor behavior and high-DPI scaling.
-8. Accessibility: keyboard-only use, screen readers, contrast, reduced motion, text scaling and focus visibility.
-9. Performance and memory budgets for target hardware.
-10. Visual regression and interaction testing.
+
+1. Compare KDE Plasma and GNOME for idle RAM, CPU, accessibility, Wayland maturity, integration with live-session security controls, maintenance burden, and customization.
+2. Select desktop only after measured VM and target-hardware tests; KDE remains a candidate, not a locked decision.
+3. Establish visual design system: typography, spacing, iconography, motion, color tokens, light/dark themes.
+4. Design login/lock screen, session startup, panels, launcher, settings/control center, file manager, window management, and notifications.
+5. Show clear Tor status, connection state, bridge status, and whether protected networking is active or blocked.
+6. Show persistence state and features selected; persistence remains off by default.
+7. Provide clear indicators when an app is unsupported by Tor policy or requires a deliberate exception.
+8. Design safe dialogs and permission prompts that identify action, privilege, target, and consequence.
+9. Test keyboard navigation, screen readers, contrast, reduced motion, scaling, touchpad gestures, multi-monitor, and novice workflows.
+10. Establish memory/performance budgets for the T480s and lower-resource hardware.
 
 ## Owner approvals
-Cloud accounts, sync, telemetry, default apps that transmit data, and any UI that hides security-critical consequences.
+
+Cloud accounts, sync, telemetry, default apps that transmit data, persistence controls, and any direct-network exception.
 
 ## Acceptance criteria
-- Common tasks are discoverable and consistent.
-- Security prompts clearly identify the action, privilege, target and consequence.
-- No decorative animation blocks accessibility or causes unacceptable performance.
-- Usability testing covers novice users and keyboard/accessibility paths.
+
+- Desktop selection is evidence-based.
+- Tor and persistence state are unambiguous.
+- No UI can weaken system-level security enforcement.
+- Accessibility and performance criteria pass on target hardware.

@@ -1,0 +1,41 @@
+name: Documentation and governance checks
+
+on:
+  push:
+    branches: ["main"]
+    paths: ["**/*.md", "**/*.csv", ".github/ISSUE_TEMPLATE/**", ".github/workflows/**", "scripts/ci/**"]
+  pull_request:
+    paths: ["**/*.md", "**/*.csv", ".github/ISSUE_TEMPLATE/**", ".github/workflows/**", "scripts/ci/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  documentation:
+    name: Validate documentation, YAML, and registers
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Validate Markdown links and governance registers
+        run: python3 scripts/ci/validate_docs.py
+      - name: Validate available GitHub workflow and issue-form YAML syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          yaml_dirs=(.github/workflows)
+          if [[ -d .github/ISSUE_TEMPLATE ]]; then
+            yaml_dirs+=(.github/ISSUE_TEMPLATE)
+          fi
+          mapfile -t yaml_files < <(find "${yaml_dirs[@]}" -type f \( -name '*.yml' -o -name '*.yaml' \) -print | sort)
+          if [[ "${#yaml_files[@]}" -eq 0 ]]; then
+            echo "No GitHub YAML files found; refusing a vacuous pass."
+            exit 1
+          fi
+          ruby -e 'require "yaml"; ARGV.each { |path| YAML.parse_file(path); puts "Valid YAML syntax: #{path}" }' "${yaml_files[@]}"

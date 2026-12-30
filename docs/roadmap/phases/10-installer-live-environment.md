@@ -1,28 +1,33 @@
-# Phase 10 — Installer, Live Environment and Migration
+# Phase 10 — Live Environment, USB Lifecycle and Recovery
 
-**Status:** Planned  
+**Status:** Planned — live-first; no internal installer in initial product  
 **Depends on:** Phases 02–09  
-**Exit gate:** Installer safely installs, verifies, recovers and never silently destroys data.
+**Exit gate:** Safe, verifiable live-media lifecycle with documented recovery and no silent host-disk writes.
 
 ## Work packages
-1. Build live environment and hardware compatibility diagnostics.
-2. Installer preflight: UEFI mode, disk health, available space, encryption status, power and network.
-3. Display exact disk identity, capacity, partition table and proposed changes before any write.
-4. Explicit target selection; no inferred target, no auto-erase, no hidden destructive default.
-5. Install modes: alongside, manual partitioning and replace disk only where supported and clearly explained.
-6. LUKS2 encryption, recovery key, user creation and secure boot integration.
-7. Bootloader installation, boot entry management and fallback/recovery.
-8. Migration/import tools that copy only selected data and do not silently import credentials.
-9. Interrupted install recovery, disk-full handling, verification and rollback.
-10. Windows removal workflow only after owner approval, verified backup restore, Windows recovery media and recovery-key checks.
-11. Post-install health checks and first-boot onboarding.
+
+1. Build the live environment and hardware compatibility diagnostics.
+2. Define download verification, signature/checksum validation, and provenance display.
+3. Write a safe USB creation guide that identifies the exact removable target and warns that writing overwrites it.
+4. Do not implement unattended USB writing or automatic target selection.
+5. Keep the host's internal storage unmounted and protected in the live profile.
+6. Define boot failure, corrupted image, failed update, persistence corruption, and recovery procedures.
+7. Test live media in QEMU/OVMF before any physical USB operation.
+8. Maintain a clear distinction between volatile live mode and optional encrypted persistence.
+9. Provide user-facing explanation of firmware boot menu and Secure Boot compatibility without changing firmware automatically.
+10. Keep a traditional internal-disk installer out of the initial product scope; any future installed edition requires a separate owner decision and threat model.
+11. Conduct physical device and removable-media tests only as predeclared batches. Each batch must pass the 90% first-attempt readiness gate in [Device Test Readiness](../../governance/DEVICE_TEST_READINESS.md).
+12. Verify target identity, image hash, recovery plan, and owner approval before any approved media write. Never retry a partial/destructive write automatically.
 
 ## Owner approvals
-Every physical-disk write, partition change, format, Windows removal, bootloader change and encryption choice.
+
+Every physical USB write, firmware/boot-order change, internal-disk mount, partition change, format, installation, or recovery operation that writes data.
 
 ## Acceptance criteria
-- Installer tested in VM and on disposable test media before target hardware.
-- Target disk identity is shown and confirmed immediately before writes.
-- Destructive actions require a separate explicit confirmation.
-- Power loss/interruption recovery is tested.
-- Owner can decline and exit without changes.
+
+- Image integrity and provenance are independently verifiable.
+- VM boot tests pass before physical-media tests.
+- USB write instructions identify exact target and data-loss effect.
+- No internal installation or disk erase path exists in the initial live product.
+- Every physical device test is batched, has a documented first-attempt success estimate of at least 90%, and has complete evidence.
+- Owner can exit without writing to any device.

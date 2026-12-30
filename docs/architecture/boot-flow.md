@@ -1,31 +1,33 @@
 # Boot flow
 
-**Status:** Proposed — Phase 0
+**Status:** Proposed — Tails-inspired live profile
 
-## Intended flow
+## Intended live boot flow
 
-1. UEFI firmware initializes platform hardware and selects a boot entry.
-2. Firmware verifies boot components when Secure Boot is enabled and the
-   installed trust chain is correctly provisioned.
-3. A maintained boot manager loads the Linux kernel and initramfs.
-4. The initramfs performs required storage discovery and unlock operations.
-5. The kernel starts the system init process.
-6. systemd starts required system services and the graphical login manager.
-7. The user session starts KDE Plasma on Wayland.
+1. UEFI firmware initializes platform hardware and selects the removable-media boot entry.
+2. Firmware verifies boot components when Secure Boot is enabled and the trust chain is correctly provisioned.
+3. A maintained boot manager loads the Linux kernel and initramfs from the live image.
+4. The initramfs establishes the live root filesystem and required integrity checks.
+5. The kernel starts systemd and essential system services.
+6. The storage policy blocks automatic mounting or writing to internal host drives.
+7. Volatile session storage is established; persistent storage remains unavailable unless the user explicitly enables it.
+8. Network enforcement is initialized before ordinary user applications can access the network.
+9. Tor connectivity is established or the network remains blocked for traffic that requires Tor.
+10. The graphical session starts only after the security state is communicated clearly to the user.
 
-Exact boot manager, signing, initramfs, and image layout choices will be
-documented in an Architecture Decision Record after VM and hardware testing.
+Exact boot manager, signing, initramfs, overlay, and network-enforcement choices require an ADR after VM testing.
 
 ## Security requirements
 
-- Do not disable Secure Boot as a routine installation workaround.
+- Do not disable Secure Boot as a routine workaround.
 - Do not claim Secure Boot guarantees a fully trusted running system.
-- Keep disk recovery credentials outside the repository and image.
-- Do not make TPM-bound unlock the only recovery path.
-- Verify image checksums and provenance before writing removable media.
-- Keep boot and recovery procedures documented and testable.
+- Do not auto-mount internal drives.
+- Do not allow user applications to bypass Tor enforcement.
+- Do not silently fall back to direct networking when Tor fails.
+- Keep persistence off by default.
+- Verify image signatures/checksums and provenance before any future media write.
+- Document recovery and safe shutdown behavior.
 
-## Phase 0 test boundary
+## Phase 0 boundary
 
-Only virtual machine boot testing is in scope. No installer, partition editor,
-or disk-erasure functionality is included.
+Only architecture, documentation, and disposable VM planning are in scope. No physical USB write, installer, partition editor, or internal-disk operation is authorized.

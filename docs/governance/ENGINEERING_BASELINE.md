@@ -9,7 +9,7 @@
 
 ## Purpose
 
-Define the minimum evidence required before ScorpionOS advances from its Rust workspace foundation to a bootable distribution image.
+Define the minimum evidence required before ScorpionOS advances from its Rust workspace foundation to a Debian-based, privacy-first live image.
 
 ## Authoritative records
 
@@ -28,7 +28,7 @@ Define the minimum evidence required before ScorpionOS advances from its Rust wo
 5. High-impact changes require a documented rollback or recovery procedure.
 6. The internal ThinkPad SSD must not be modified during development validation.
 
-## Current verified baseline
+## Approved product direction (2026-12-30)\n\nThe owner approved the Tails-inspired, privacy-first live OS direction recorded in [ADR 0005](../decisions/0005-tails-inspired-live-privacy-architecture.md). The primary product is an amnesic live system with Tor-first fail-closed networking, no automatic internal-drive access, optional encrypted persistence disabled by default, and a curated defensive cybersecurity toolkit. This is a direction decision, not implementation or test evidence.\n\n## Current verified baseline
 
 Commit: `42e3f119b1780725b7624a0013ff014694a06637`
 

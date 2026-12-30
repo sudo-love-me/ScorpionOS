@@ -1,33 +1,36 @@
-# Phase 12 — Amnesiac USB Mode
+# Phase 12 — Amnesic Live Mode and Encrypted Persistence
 
-**Status:** Future planned capability  
-**Depends on:** Phases 02–07, 10 and 13  
-**Exit gate:** Verified live session that avoids internal storage writes by default, with limitations clearly documented.
+**Status:** Owner-approved primary product capability; implementation not started  
+**Depends on:** Phases 02–07 and 13  
+**Exit gate:** Independently tested live session that avoids host storage writes by default, enforces Tor routing for supported traffic, and documents limitations.
 
 ## Product definition
-A separate boot profile that runs from USB and aims to leave no session data on the host's internal storage. This is a privacy-oriented operating mode, not a guarantee of anonymity or protection against compromised firmware, malicious peripherals, physical observation, memory attacks, or network-level identification.
+
+ScorpionOS is primarily an amnesic live operating system booted from removable media. It aims to keep session state volatile and avoid writing to the host computer's internal storage. This is not a guarantee of anonymity or zero forensic traces.
 
 ## Work packages
-1. Threat model: host disk, swap, hibernation, firmware, UEFI variables, crash dumps, logs, network metadata, USB controller, RAM remanence and physical attacker.
-2. Read-only live image design with immutable or verified system image.
-3. Internal disks not mounted automatically; explicit block-device deny policy and tests that verify no writes.
-4. Session data in RAM-backed temporary storage; avoid swap to internal disk.
-5. Shutdown cleanup and memory-clearing strategy, documenting hardware limitations.
-6. Disable persistent logs, crash dumps and indexing that could write to host storage.
-7. Network profile design: no forced anonymity claim; decide whether Tor routing is a supported mode and define fail-closed behavior if adopted.
-8. DNS, IPv6, captive portal, time sync, proxy and leak testing.
-9. MAC randomization and peripheral privacy controls with compatibility disclosures.
-10. Optional encrypted persistence as a separate, off-by-default feature with a clear threat-model warning.
-11. Verify behavior under abrupt power loss, forced shutdown, kernel panic, USB removal and low-memory conditions.
-12. Forensic validation on test devices and independent review before public claims.
-13. Separate Amnesiac release image and clear boot menu distinction from normal installed ScorpionOS.
+
+1. Threat model host disk, swap, hibernation, firmware, UEFI variables, crash dumps, logs, network metadata, USB controller, RAM remanence, malicious peripherals, and physical attackers.
+2. Build a read-only or integrity-verified live image with a volatile writable overlay.
+3. Do not auto-mount internal disks; enforce a block-device deny policy and test for writes.
+4. Keep session data in RAM-backed temporary storage; no internal swap or hibernation.
+5. Prevent persistent logs, crash dumps, caches, indexes, and diagnostic bundles from reaching host storage.
+6. Implement shutdown cleanup and memory-clearing measures with explicit hardware limitations.
+7. Enforce Tor-first routing before ordinary user applications start; protected traffic is blocked if Tor is unavailable.
+8. Test DNS, IPv4, IPv6, UDP, captive portal, bridges, time sync, local network, and app bypass behavior.
+9. Define optional encrypted persistence as a separate, off-by-default feature with feature-specific selection and clear status.
+10. Test abrupt power loss, forced shutdown, kernel panic, USB removal, low-memory conditions, and persistence corruption.
+11. Perform forensic validation on disposable test devices and seek independent review before public claims.
+12. Keep persistent and amnesic modes clearly distinguishable in boot/session UI.
 
 ## Owner approvals
-Enabling persistence, mounting internal disks, routing all traffic through Tor/VPN, MAC randomization exceptions, crash reporting, or any feature that writes session state to removable media.
+
+Enabling persistence, mounting internal disks, routing exceptions, MAC randomization exceptions, crash reporting, or any feature that writes session state to removable media.
 
 ## Acceptance criteria
+
 - Internal disk remains unmounted and no writes are observed in defined test cases.
-- Swap, hibernation, logs, caches and crash dumps do not persist to host storage.
-- Network routing and leak behavior are measured and documented.
+- Swap, hibernation, logs, caches, and crash dumps do not persist to host storage.
+- Protected traffic is Tor-routed or blocked; leaks are tested.
 - Persistence is absent by default and opt-in only.
-- Privacy claims include known limitations and independent test evidence.
+- Privacy claims include limitations and independent test evidence.
