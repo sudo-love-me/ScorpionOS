@@ -1,0 +1,22 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/scorpion-core",
+    "crates/scorpion-config",
+    "crates/scorpion-logging",
+    "crates/scorpion-hardware",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+license = "Apache-2.0"
+repository = "https://github.com/sudo-love-me/ScorpionOS"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+all = "warn"
