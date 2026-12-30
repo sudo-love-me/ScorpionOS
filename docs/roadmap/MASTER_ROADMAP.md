@@ -28,6 +28,7 @@ ScorpionOS is inspired by Tails, not a clone. It does not inherit Tails' audits 
 8. **No AI authority.** AI is untrusted, has no unrestricted root or shell, and cannot weaken network, storage, or security policy.
 9. **Privacy is not a UI toggle.** Enforce network and storage policy in privileged services and kernel-level controls where appropriate.
 10. **No release based solely on a successful boot.** Require build provenance, hardware results, security review, amnesia and Tor leak tests, recovery tests, and known-issue disclosures.
+11. **Batch-only device testing with a 90% first-attempt readiness gate.** Every device-test batch requires a documented, evidence-based engineering confidence estimate of at least 90%, reviewed prerequisites, recovery, and stop conditions. This is a readiness threshold, not a statistically proven guarantee. See [Device Test Readiness](../governance/DEVICE_TEST_READINESS.md).
 
 ## Master phase index
 
@@ -60,6 +61,7 @@ ScorpionOS is inspired by Tails, not a clone. It does not inherit Tails' audits 
 - **Usability:** plain-language security state, keyboard navigation, accessibility, localization, and clear Tor/persistence indicators.
 - **Supply chain:** pinned inputs, signed artifacts, provenance, SBOM, license review, isolated builds, and reproducibility.
 - **Rust quality:** safe Rust by default, narrow reviewed unsafe/FFI boundaries, structured non-PII diagnostics, input validation, and tests.
+- **Device test governance:** predeclared batches, 90% first-attempt readiness threshold, independent review, strict stop conditions, and evidence capture.
 
 ## Approval model
 
@@ -73,7 +75,7 @@ Owner approval is required before:
 - Giving AI write-capable tools, shell, network scanning, or privileged access.
 - Weakening sandboxing, service permissions, or update verification.
 
-Each approval request must state exact scope, benefit, risks, affected data/devices, alternatives, rollback/recovery, and reversibility.
+Each approval request must state exact scope, benefit, risks, affected data/devices, alternatives, rollback/recovery, and reversibility. Meeting the 90% device-test readiness gate does not replace owner approval.
 
 ## Owner decision register
 
@@ -88,13 +90,14 @@ Each approval request must state exact scope, benefit, risks, affected data/devi
 | System languages | Rust-first; C/C++/Assembly retained for upstream/hardware needs | Previously approved |
 | Cybersecurity toolkit | Curated, authenticated, defensive and isolated | Approved scope; package list pending |
 | Installer | Not part of initial product; live USB first | Approved direction |
+| Device testing | Batch-only; at least 90% estimated first-attempt success before execution | Approved 2026-12-30 |
 | Custom kernel/bootloader | No initial replacement of mature upstream components | Proposed guardrail |
 
 ## Milestones and release gates
 
 - **M0 — Architecture baseline:** requirements, threat model, decision log, and phase plans approved.
 - **M1 — Buildable prototype:** CI green, image pipeline documented, disposable VM boots, no host block device attached.
-- **M2 — Hardware alpha:** live USB tested only after separate owner approval; inventory complete; internal drive protected.
+- **M2 — Hardware alpha:** live USB tested only after separate owner approval; inventory complete; internal drive protected; device batch meets 90% readiness gate.
 - **M3 — Privacy alpha:** Tor enforcement and fail-closed leak tests pass; amnesic behavior measured.
 - **M4 — Desktop alpha:** accessible desktop, session lifecycle, hardware, and core applications usable.
 - **M5 — Security beta:** Secure Boot path, signed updates, isolation, persistence threat review and recovery tests pass.
@@ -106,7 +109,7 @@ Each approval request must state exact scope, benefit, risks, affected data/devi
 
 The first target is the Lenovo ThinkPad T480s with Intel Core i7-8650U, 16 GB RAM, Intel UHD Graphics 620, and a 256 GB-class internal SSD. Exact Wi-Fi/Bluetooth chipset, firmware state, TPM availability, Secure Boot state, and storage layout must be discovered rather than assumed.
 
-The internal SSD must not be modified during development validation. VM tests come first. A physical USB test requires a separate owner approval because writing the image overwrites the selected USB device.
+The internal SSD must not be modified during development validation. VM tests come first. Physical device testing is conducted only in predeclared batches that pass the 90% first-attempt readiness gate. A physical USB test also requires separate owner approval because writing the image overwrites the selected USB device.
 
 ## Definition of done
 
