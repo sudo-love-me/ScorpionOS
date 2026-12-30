@@ -29,6 +29,9 @@ mod tests {
 
     #[test]
     fn rejects_over_limit() {
-        assert_eq!(validate_config_size(&vec![0; MAX_CONFIG_BYTES + 1]), Err(ConfigError::TooLarge));
+        assert_eq!(
+            validate_config_size(&vec![0; MAX_CONFIG_BYTES + 1]),
+            Err(ConfigError::TooLarge)
+        );
     }
 }
