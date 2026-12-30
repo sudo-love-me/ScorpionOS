@@ -29,6 +29,9 @@ mod tests {
     #[test]
     fn names_are_stable() {
         assert_eq!(category_name(EventCategory::Security), "security");
-        assert_eq!(category_name(EventCategory::HardwareInventory), "hardware_inventory");
+        assert_eq!(
+            category_name(EventCategory::HardwareInventory),
+            "hardware_inventory"
+        );
     }
 }
