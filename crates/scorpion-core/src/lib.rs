@@ -17,7 +17,10 @@ impl Identifier {
         if value.len() > 64 {
             return Err(IdentifierError::TooLong);
         }
-        if !value.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_') {
+        if !value
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+        {
             return Err(IdentifierError::InvalidCharacter);
         }
         Ok(Self(value.to_owned()))
@@ -41,7 +44,10 @@ mod tests {
 
     #[test]
     fn accepts_valid_identifier() {
-        assert_eq!(Identifier::parse("network_profile-1").unwrap().as_str(), "network_profile-1");
+        assert_eq!(
+            Identifier::parse("network_profile-1").unwrap().as_str(),
+            "network_profile-1"
+        );
     }
 
     #[test]
@@ -51,11 +57,17 @@ mod tests {
 
     #[test]
     fn rejects_long_identifier() {
-        assert_eq!(Identifier::parse(&"a".repeat(65)), Err(IdentifierError::TooLong));
+        assert_eq!(
+            Identifier::parse(&"a".repeat(65)),
+            Err(IdentifierError::TooLong)
+        );
     }
 
     #[test]
     fn rejects_path_like_identifier() {
-        assert_eq!(Identifier::parse("../etc/passwd"), Err(IdentifierError::InvalidCharacter));
+        assert_eq!(
+            Identifier::parse("../etc/passwd"),
+            Err(IdentifierError::InvalidCharacter)
+        );
     }
 }
