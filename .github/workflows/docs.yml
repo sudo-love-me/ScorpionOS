@@ -25,12 +25,16 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Validate Markdown links and governance registers
         run: python3 scripts/ci/validate_docs.py
-      - name: Validate GitHub workflow and issue-form YAML syntax
+      - name: Validate available GitHub workflow and issue-form YAML syntax
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -t yaml_files < <(find .github/workflows .github/ISSUE_TEMPLATE -type f \( -name '*.yml' -o -name '*.yaml' \) -print | sort)
-          if [ "${#yaml_files[@]}" -eq 0 ]; then
+          yaml_dirs=(.github/workflows)
+          if [[ -d .github/ISSUE_TEMPLATE ]]; then
+            yaml_dirs+=(.github/ISSUE_TEMPLATE)
+          fi
+          mapfile -t yaml_files < <(find "${yaml_dirs[@]}" -type f \( -name '*.yml' -o -name '*.yaml' \) -print | sort)
+          if [[ "${#yaml_files[@]}" -eq 0 ]]; then
             echo "No GitHub YAML files found; refusing a vacuous pass."
             exit 1
           fi
