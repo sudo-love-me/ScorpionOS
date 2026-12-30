@@ -33,6 +33,7 @@ ScorpionOS will not promise universal Windows application compatibility, perfect
 8. **Accessibility, localization, privacy, and recovery are core OS capabilities**, not post-launch polish.
 9. **Supply-chain provenance matters.** Pin and review dependencies, verify signatures and checksums, inventory licenses, generate SBOMs, and sign release artifacts.
 10. **No release based solely on a successful boot.** Every release needs reproducible build evidence, hardware test results, security review, recovery tests, and documented known issues.
+11. **Language boundaries are explicit.** Rust is preferred for new ScorpionOS-owned services and utilities; C/C++ remain for established upstream components and platform integration; QML/JavaScript are UI technologies, not privileged authorities. See the [Language Strategy](../architecture/language-strategy.md) and [ADR 0003](../decisions/0003-language-and-implementation-boundaries.md).
 
 ## Master phase index
 
@@ -69,6 +70,7 @@ These apply to every phase:
 - **Supply chain:** pinned inputs, signed artifacts, provenance, SBOM, license review, build isolation, and reproducibility checks.
 - **Documentation:** user guides, administrator guides, recovery procedures, security advisories, known issues, and release notes.
 - **Rust quality:** safe Rust by default, explicit review for any unsafe boundary, structured non-PII diagnostics, input validation, and tests. Rust is not a substitute for architecture or review.
+- **Language interoperability:** document FFI/IPC contracts, validate data at each trust boundary, and apply language-appropriate format, lint, test, and static-analysis tooling.
 
 ## Approval model
 
@@ -94,6 +96,7 @@ Decisions are proposed, not silently finalized:
 |---|---|---|
 | Production base | Fedora-based distribution; retain upstream Linux kernel | Proposed |
 | Desktop | KDE Plasma on Wayland, customized with a coherent ScorpionOS design system | Proposed |
+| Language strategy | Rust-first; C for kernel/drivers; C++ for KDE/Qt; QML/JavaScript for UI; Bash/Python for controlled tooling | **Approved 2026-12-30** |
 | Security MAC | SELinux enforcing | Proposed |
 | Disk encryption | LUKS2; recovery key and restore process mandatory | Proposed |
 | Filesystem | Evaluate Btrfs snapshots/rollback against operational complexity before locking | Open |

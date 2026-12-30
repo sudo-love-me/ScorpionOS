@@ -4,7 +4,7 @@
 
 > **Status: Pre-alpha — Phase 0.** ScorpionOS is under active architecture and foundation development. It is not ready for daily use or installation on a primary computer.
 
-ScorpionOS aims to combine a polished, approachable desktop experience with Linux hardware compatibility, privacy, security, and customization. The initial platform direction is a Fedora-based Linux distribution using KDE Plasma on Wayland. Rust will be preferred for new system components where it offers a clear safety or maintainability benefit.
+ScorpionOS aims to combine a polished, approachable desktop experience with Linux hardware compatibility, privacy, security, and customization. The initial platform direction is a Fedora-based Linux distribution using KDE Plasma on Wayland. Its implementation policy is **Rust-first, Linux-compatible, and C/C++ interoperable**: Rust is preferred for new ScorpionOS-owned components where appropriate, while mature upstream components remain in their established languages.
 
 ## Project goals
 
@@ -21,7 +21,7 @@ ScorpionOS aims to combine a polished, approachable desktop experience with Linu
 | Base | Fedora Linux |
 | Desktop | KDE Plasma / Wayland |
 | Kernel | Fedora-supported Linux kernel |
-| System language | Rust for new components where appropriate |
+| Language strategy | Rust-first; C for kernel/drivers; C++ for KDE/Qt; QML for UI; Bash/Python for controlled tooling |
 | Image build | Evaluate mkosi and Fedora image-building tools |
 | Storage | Btrfs evaluation |
 | Encryption | LUKS2 for installed systems |
@@ -29,7 +29,7 @@ ScorpionOS aims to combine a polished, approachable desktop experience with Linu
 | Applications | RPM and Flatpak |
 | Boot | Established UEFI boot chain; no custom bootloader initially |
 
-These are proposed decisions, not a claim that all features are implemented.
+The complete language policy, including security boundaries and exceptions, is documented in the [Language Strategy](docs/architecture/language-strategy.md) and [ADR 0003](docs/decisions/0003-language-and-implementation-boundaries.md). These are accepted architectural directions, not a claim that all features are implemented.
 
 ## Development roadmap
 
