@@ -1,0 +1,91 @@
+# Debian Live Image Prototype — Build and Verification
+
+- Document ID: BUILD-IMG-001
+- Status: Draft / implementation proposal
+- Target: Debian 13 (Trixie), amd64
+- Related: ADR 0006, REQ-IMG-001, TEST-IMG-BUILD-001, RISK-IMG-001, DEVICE_TEST_READINESS.md
+
+## Objective
+
+Produce the smallest practical ScorpionOS live ISO to validate the Debian `live-build` pipeline and UEFI boot path. This is a build-system prototype, not a usable privacy operating system and not a security release.
+
+## Deliberate exclusions
+
+The first prototype contains no desktop environment, Tor customization, persistence, cybersecurity toolkit, installer, non-free firmware, or third-party repositories. It is not intended for sensitive activity. It does not yet implement ScorpionOS amnesia, network isolation, traffic policy, or hardened user-session controls.
+
+## Build isolation
+
+The build must run inside a disposable Debian 13 amd64 virtual machine. Do not run the image build directly on the Windows host or against a physical disk. Do not attach host block devices, pass through USB storage, or expose writable host folders to the build VM. Keep the VM network limited to the access required for Debian package retrieval; do not add third-party repositories.
+
+Suggested initial VM allocation for planning only: 4 vCPUs, 8 GiB RAM, and a dynamically allocated 64 GiB virtual disk. Confirm available host storage and virtualization support before creating it. The VM disk must be a new file in an explicitly selected location and must not overlap a physical disk or partition. These are planning values, not an instruction to create or resize a disk.
+
+## Build prerequisites
+
+- Debian 13 (Trixie) amd64 guest.
+- `live-build`, `ca-certificates`, `git`, `bash`, `coreutils`, `findutils`, and `dpkg` installed from Debian's `main` archive.
+- Network access to configured Debian package mirrors.
+- At least 8 GiB guest RAM and sufficient free virtual-disk capacity for package caches and generated artifacts.
+- A clean checkout of the ScorpionOS prototype branch.
+
+## Build procedure
+
+Run inside the disposable guest, from the repository checkout:
+
+```bash
+sudo apt-get update
+sudo apt-get install --no-install-recommends live-build ca-certificates git
+sudo bash scripts/build-live-image.sh
+```
+
+The script refuses non-root execution, non-Debian/Trixie systems, non-amd64 guests, missing `live-build`, relative output paths, and non-empty build directories. The default output directory is `/var/tmp/scorpionos-live-build`. To use another absolute path, set `SCORPIONOS_BUILD_DIR` to a new, empty directory. The script does not automatically clean or delete an existing build directory.
+
+`lb build` downloads packages from the guest's configured Debian repositories and writes generated files only inside the dedicated guest build directory. Review the effective APT source configuration before running it. Stop if any non-Debian or non-main source is present.
+
+## Artifact checks
+
+1. Record the exact Git commit, Debian guest image/version, `live-build` version, package source configuration, command output, exit code, and build date/time.
+2. Record the generated ISO filename, byte size, and SHA-256 checksum.
+3. Inspect the generated package manifest and confirm only the intended package sources and package set were used.
+4. Do not label the image reproducible based on one build. Perform a second clean build in a newly created disposable build directory/guest and compare artifact hashes and documented differences.
+5. Retain build logs and manifests as evidence, excluding credentials and personal data.
+
+## UEFI boot test in QEMU
+
+Run the boot test in a disposable test VM or on a host where QEMU and OVMF are installed. The ISO is read-only input; do not expose physical disks or USB devices to QEMU. Use a fresh copy of the OVMF variable store for each test. Resolve the actual OVMF firmware paths from the installed package rather than assuming a path.
+
+Example command after setting the three paths to verified local files:
+
+```bash
+cp -- "$OVMF_VARS_TEMPLATE" "$TEST_DIR/OVMF_VARS.fd"
+qemu-system-x86_64 \
+  -machine q35,accel=tcg \
+  -m 4096 \
+  -smp 2 \
+  -drive if=pflash,format=raw,readonly=on,file="$OVMF_CODE" \
+  -drive if=pflash,format=raw,file="$TEST_DIR/OVMF_VARS.fd" \
+  -cdrom "$ISO_PATH" \
+  -boot order=d \
+  -nic none
+```
+
+TCG is software emulation and may be slow. A successful boot requires observable evidence that UEFI firmware starts the ISO, the live bootloader/kernel starts, and the live environment reaches its expected console/login state without a fatal error. Capture the QEMU command, QEMU/OVMF versions, console output or screenshots, exit/stop reason, and ISO checksum. A QEMU boot does not establish physical hardware compatibility.
+
+## Failure handling
+
+- Stop on unexpected output, timeout, checksum mismatch, missing package provenance, or any attempt to access host block devices or USB storage.
+- Do not automatically retry a failed build or boot test until the cause is understood.
+- Preserve the failing logs and exact command; do not erase the failed build directory until evidence has been reviewed.
+- Do not use `lb clean --purge` as an automatic recovery step. Cleanup must be scoped to the dedicated disposable build directory and performed only after evidence capture.
+
+## Acceptance criteria
+
+- The image is built from the documented Debian 13 amd64 configuration and `main` archive only.
+- Build completes with a recorded exit status, package manifest, tool versions, and SHA-256 checksum.
+- A second build comparison is recorded; reproducibility claims are limited to observed results.
+- The ISO boots under QEMU with OVMF/UEFI and reaches the expected live console state.
+- No host block device, physical USB device, firmware setting, or internal laptop disk is modified.
+- The test report and traceability registers are updated with actual results. No test is marked passed without evidence.
+
+## Current verification status
+
+Configuration and procedure are repository artifacts only. The build, ISO generation, checksum, second-build comparison, and QEMU/OVMF boot test remain **not run** until a suitable disposable Debian VM is provisioned and its prerequisites are verified.
