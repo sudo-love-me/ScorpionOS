@@ -1,0 +1,47 @@
+name: Security review task
+description: Track an authorized defensive security review without disclosing vulnerability details.
+title: "[SECURITY REVIEW] "
+labels:
+  - question
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is a public issue form for planning and tracking defensive review work only.
+        Do not include exploit steps, vulnerability details, credentials, tokens, private keys, personal data, or sensitive logs.
+        Suspected vulnerabilities must be reported privately using the process in SECURITY.md.
+  - type: input
+    id: component
+    attributes:
+      label: Component or trust boundary
+      description: Name the area to review without describing an undisclosed vulnerability.
+    validations:
+      required: true
+  - type: textarea
+    id: objective
+    attributes:
+      label: Review objective
+      description: State the defensive question or control to evaluate.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Authorized scope and constraints
+      description: Identify owned test targets and explicit exclusions. Do not include secrets or exploit payloads.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence_plan
+    attributes:
+      label: Evidence and acceptance criteria
+      description: Describe expected sanitized evidence and what constitutes a completed review.
+    validations:
+      required: true
+  - type: input
+    id: related_risk
+    attributes:
+      label: Related risk or requirement ID
+      placeholder: "RISK-... or REQ-..."
+    validations:
+      required: false
