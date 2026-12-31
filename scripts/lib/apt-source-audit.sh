@@ -72,7 +72,8 @@ scorpionos_audit_apt_sources() {
         }
         function finish_deb822() {
             if (!stanza_seen) return
-            if (types_count != 1 || types != "deb" || uri_count != 1 || suite_count != 1 ||
+            if (types_count != 1 || types != "deb" || uri_fields != 1 || uri_count != 1 ||
+                suite_fields != 1 || suite_count != 1 || component_fields != 1 ||
                 component_count != 1 || enabled_count > 1 ||
                 (enabled_count == 1 && enabled != "yes")) {
                 invalid = 1
@@ -81,7 +82,7 @@ scorpionos_audit_apt_sources() {
             }
             stanza_seen = 0
             types = uri = suite = component = enabled = ""
-            types_count = uri_count = suite_count = component_count = enabled_count = 0
+            types_count = uri_fields = suite_fields = component_fields = enabled_count = 0
         }
         BEGIN {
             invalid = 0
@@ -135,15 +136,18 @@ scorpionos_audit_apt_sources() {
                 types_count++
                 types = value
             } else if (key == "uris") {
-                if (uri_count != 0) invalid = 1
+                uri_fields++
+                if (uri_fields != 1) invalid = 1
                 uri_count = split(value, values, /[[:space:]]+/)
                 uri = values[1]
             } else if (key == "suites") {
-                if (suite_count != 0) invalid = 1
+                suite_fields++
+                if (suite_fields != 1) invalid = 1
                 suite_count = split(value, values, /[[:space:]]+/)
                 suite = values[1]
             } else if (key == "components") {
-                if (component_count != 0) invalid = 1
+                component_fields++
+                if (component_fields != 1) invalid = 1
                 component_count = split(value, values, /[[:space:]]+/)
                 component = values[1]
             } else if (key == "enabled") {
