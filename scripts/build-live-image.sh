@@ -54,7 +54,7 @@ ARCHIVE_KEYRING_VERSION="$(dpkg-query -W -f='${Version}' debian-archive-keyring 
 [[ -r "${SCRIPT_DIR}/lib/build-config.sh" && ! -L "${SCRIPT_DIR}/lib/build-config.sh" ]] || fail "Build configuration validator is missing or unsafe."
 # shellcheck source=scripts/lib/build-config.sh
 . "${SCRIPT_DIR}/lib/build-config.sh"
-scorpionos_validate_build_config_tree "${CONFIG_SOURCE}" || fail "Build configuration tree contains a link, special file, or group/world-writable path; refusing privileged live-build execution."
+scorpionos_validate_build_config_layout "${CONFIG_SOURCE}" || fail "Build configuration must contain only safe package-lists/*.list.chroot inputs; custom archives, hooks, auto scripts, stage overrides, links, special files, and writable paths are forbidden."
 [[ "${BUILD_DIR}" =~ ^/var/tmp/scorpionos-live-build([.-][A-Za-z0-9._-]+)?$ ]] || fail "Build directory must be /var/tmp/scorpionos-live-build or a named sibling below /var/tmp."
 [[ ! -L "${BUILD_DIR}" ]] || fail "Refusing to use a symbolic-link build directory."
 [[ "${BUILD_TIMEOUT_SECONDS}" =~ ^[1-9][0-9]{0,4}$ ]] || fail "SCORPIONOS_BUILD_TIMEOUT_SECONDS must be an integer from 1 to 86400."
