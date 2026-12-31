@@ -1,0 +1,139 @@
+#!/usr/bin/env bash
+# Fail-closed audit of APT sources retained in a live-build chroot.
+
+scorpionos_audit_apt_sources() {
+    if [[ "$#" -ne 3 ]]; then
+        return 1
+    fi
+
+    local apt_etc="$1"
+    local debian_uri="$2"
+    local security_uri="$3"
+    [[ -d "${apt_etc}" && ! -L "${apt_etc}" ]] || return 1
+    [[ "${debian_uri}" == https://snapshot.debian.org/archive/debian/*/ ]] || return 1
+    [[ "${security_uri}" == https://snapshot.debian.org/archive/debian-security/*/ ]] || return 1
+
+    local unsafe_source
+    unsafe_source="$(find "${apt_etc}" \( -name sources.list -o -name '*.list' -o -name '*.sources' \) ! -type f -print -quit)"
+    [[ -z "${unsafe_source}" ]] || return 1
+
+    local -a source_files=()
+    mapfile -d '' -t source_files < <(
+        find "${apt_etc}" -type f \( -name sources.list -o -name '*.list' -o -name '*.sources' \) -print0 | LC_ALL=C sort -z
+    )
+    (( ${#source_files[@]} > 0 )) || return 1
+
+    awk -v debian_uri="${debian_uri}" -v security_uri="${security_uri}" '
+        function trim(value) {
+            sub(/^[[:space:]]+/, "", value)
+            sub(/[[:space:]]+$/, "", value)
+            return value
+        }
+        function accept_source(uri, suite, component) {
+            if (component != "main") {
+                invalid = 1
+                return
+            }
+            if (uri == debian_uri && suite == "trixie") {
+                debian_count++
+            } else if (uri == security_uri && suite == "trixie-security") {
+                security_count++
+            } else {
+                invalid = 1
+            }
+            total_count++
+        }
+        function finish_deb822() {
+            if (!stanza_seen) return
+            if (types != "deb" || uri_count != 1 || suite_count != 1 ||
+                component_count != 1 || enabled == "no" || enabled == "false") {
+                invalid = 1
+            } else {
+                accept_source(uri, suite, component)
+            }
+            stanza_seen = 0
+            types = uri = suite = component = enabled = ""
+            uri_count = suite_count = component_count = 0
+        }
+        BEGIN {
+            invalid = 0
+            total_count = debian_count = security_count = 0
+        }
+        FNR == 1 {
+            finish_deb822()
+            is_deb822 = (FILENAME ~ /\.sources$/)
+        }
+        {
+            line = $0
+            sub(/[[:space:]]+#.*$/, "", line)
+            line = trim(line)
+
+            if (!is_deb822) {
+                if (line == "" || line ~ /^#/) next
+                if (line !~ /^deb[[:space:]]/) {
+                    invalid = 1
+                    next
+                }
+                sub(/^deb[[:space:]]+/, "", line)
+                if (substr(line, 1, 1) == "[") {
+                    if (line !~ /^\[[^]]+\][[:space:]]+/) {
+                        invalid = 1
+                        next
+                    }
+                    sub(/^\[[^]]+\][[:space:]]+/, "", line)
+                }
+                count = split(line, fields, /[[:space:]]+/)
+                if (count != 3) {
+                    invalid = 1
+                    next
+                }
+                accept_source(fields[1], fields[2], fields[3])
+                next
+            }
+
+            if (line == "") {
+                finish_deb822()
+                next
+            }
+            if (line ~ /^#/) next
+            if (line ~ /^[[:space:]]/) {
+                # Continuations are permitted only for unrelated metadata.
+                next
+            }
+            separator = index(line, ":")
+            if (separator < 2) {
+                invalid = 1
+                next
+            }
+            key = tolower(substr(line, 1, separator - 1))
+            value = trim(substr(line, separator + 1))
+            stanza_seen = 1
+            if (key == "types") {
+                if (types != "") invalid = 1
+                types = value
+            } else if (key == "uris") {
+                if (uri_count != 0) invalid = 1
+                uri_count = split(value, values, /[[:space:]]+/)
+                uri = values[1]
+            } else if (key == "suites") {
+                if (suite_count != 0) invalid = 1
+                suite_count = split(value, values, /[[:space:]]+/)
+                suite = values[1]
+            } else if (key == "components") {
+                if (component_count != 0) invalid = 1
+                component_count = split(value, values, /[[:space:]]+/)
+                component = values[1]
+            } else if (key == "enabled") {
+                enabled = tolower(value)
+            }
+        }
+        END {
+            finish_deb822()
+            if (invalid || total_count != 2 || debian_count != 1 || security_count != 1) {
+                print "APT source audit failed: expected exactly one Debian Trixie main source and one Debian Security Trixie-security main source." > "/dev/stderr"
+                exit 1
+            }
+            print "APT source audit passed: exactly the two requested immutable Debian snapshot sources are active."
+        }
+    ' "${source_files[@]}"
+}
