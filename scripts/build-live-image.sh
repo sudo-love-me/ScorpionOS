@@ -61,6 +61,7 @@ if [[ -e "${BUILD_DIR}" ]]; then
 else
     install -d -m 0750 -- "${BUILD_DIR}"
 fi
+[[ "$(stat --format='%u' -- "${BUILD_DIR}")" -eq 0 ]] || fail "Build directory must be owned by root; refusing a user-controlled directory."
 chmod 0750 -- "${BUILD_DIR}"
 
 readonly BUILD_LOG="${BUILD_DIR}/build.log"
