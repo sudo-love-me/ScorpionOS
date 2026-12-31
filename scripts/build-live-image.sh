@@ -135,6 +135,23 @@ run_logged "Generating Debian 13 amd64 live-build configuration." lb config \
 log "Building the prototype ISO with a ${BUILD_TIMEOUT_SECONDS}-second timeout."
 run_logged "live-build output:" timeout --signal=TERM --kill-after=60s "${BUILD_TIMEOUT_SECONDS}s" lb build
 
+# Preserve the signed repository metadata that APT used for this build.
+readonly APT_LIST_DIR="${BUILD_DIR}/chroot/var/lib/apt/lists"
+readonly RELEASE_HASHES="${BUILD_DIR}/release-metadata-sha256.txt"
+[[ -d "${APT_LIST_DIR}" && ! -L "${APT_LIST_DIR}" ]] || fail "APT package-list directory is missing after the build."
+[[ ! -e "${RELEASE_HASHES}" && ! -L "${RELEASE_HASHES}" ]] || fail "Refusing to overwrite an unexpected Release metadata hash file."
+debian_inrelease=( "${APT_LIST_DIR}"/snapshot.debian.org_archive_debian_"${DEBIAN_SNAPSHOT}"_*_InRelease )
+security_inrelease=( "${APT_LIST_DIR}"/snapshot.debian.org_archive_debian-security_"${SECURITY_SNAPSHOT}"_*_InRelease )
+(( ${#debian_inrelease[@]} > 0 )) || fail "No signed Debian InRelease metadata was retained for the requested snapshot."
+(( ${#security_inrelease[@]} > 0 )) || fail "No signed Debian Security InRelease metadata was retained for the requested snapshot."
+for release_file in "${debian_inrelease[@]}" "${security_inrelease[@]}"; do
+    [[ -f "${release_file}" && ! -L "${release_file}" && -s "${release_file}" ]] || fail "Unexpected or empty APT Release metadata file: ${release_file}"
+done
+sha256sum -- "${debian_inrelease[@]}" "${security_inrelease[@]}" > "${RELEASE_HASHES}"
+chmod 0600 -- "${RELEASE_HASHES}"
+cat "${RELEASE_HASHES}" | tee -a "${BUILD_LOG}"
+printf 'release_metadata_sha256_file=%s\\n' "${RELEASE_HASHES}" >> "${BUILD_METADATA}"
+
 readonly PACKAGE_MANIFEST="${BUILD_DIR}/binary/live/filesystem.packages"
 [[ -s "${PACKAGE_MANIFEST}" && -f "${PACKAGE_MANIFEST}" && ! -L "${PACKAGE_MANIFEST}" ]] || fail "live-build completed without the expected non-empty package manifest: ${PACKAGE_MANIFEST}"
 [[ ! -e "${BUILD_DIR}/package-manifest.txt" && ! -L "${BUILD_DIR}/package-manifest.txt" ]] || fail "Refusing to overwrite an unexpected package-manifest destination."
