@@ -205,7 +205,7 @@ unset -f mktemp
 APT_AUDIT_TEMP_FILE="${TEST_ROOT}/apt-source-enumeration.tmp"
 mktemp() {
     : > "${APT_AUDIT_TEMP_FILE}" || return 1
-    printf '%s\\n' "${APT_AUDIT_TEMP_FILE}"
+    printf '%s\n' "${APT_AUDIT_TEMP_FILE}"
 }
 find() {
     local argument
