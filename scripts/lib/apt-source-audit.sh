@@ -97,7 +97,8 @@ scorpionos_audit_apt_sources() {
             }
             if (line ~ /^#/) next
             if (line ~ /^[[:space:]]/) {
-                # Continuations are permitted only for unrelated metadata.
+                # Reject continuations rather than silently ignoring multi-value fields.
+                invalid = 1
                 next
             }
             separator = index(line, ":")
