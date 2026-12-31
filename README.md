@@ -2,7 +2,7 @@
 
 **A privacy-first, Tails-inspired live Linux operating system with a Rust-first system layer.**
 
-> **Status: Pre-alpha — architecture pivot approved; implementation not yet started.** ScorpionOS is not ready for daily use and must not be treated as a production privacy or anonymity system.
+> **Status: Pre-alpha — Debian live-image pipeline prototype in progress; the ScorpionOS runtime and privacy controls are not implemented.** ScorpionOS is not ready for daily use and must not be treated as a production privacy or anonymity system.
 
 ScorpionOS is designed primarily as an amnesic live operating system that boots from removable media, avoids writing to the host computer's internal storage by default, and routes supported network activity through Tor with fail-closed protections. Optional encrypted persistence may be provided as a separate, explicit choice. ScorpionOS is inspired by the security goals and design patterns of Tails; it is not a clone and does not inherit Tails' security assurances.
 
