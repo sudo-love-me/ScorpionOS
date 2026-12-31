@@ -34,16 +34,17 @@ The owner approved the Tails-inspired, privacy-first live OS direction recorded 
 
 ## Current verified baseline
 
-Commit: `2b6122ffdaff4573fcd4deb516c90f5e54118edc`
+Commit: `c5405cbcfa941d05299091c8cf08f7905c2b869c`
 
-GitHub Actions runs: [Rust checks](https://github.com/sudo-love-me/ScorpionOS/actions/runs/52884393703) and [documentation/governance checks](https://github.com/sudo-love-me/ScorpionOS/actions/runs/52884393702)
+GitHub Actions runs: [Rust checks](https://github.com/sudo-love-me/ScorpionOS/actions/runs/52884613251) and [documentation/governance checks](https://github.com/sudo-love-me/ScorpionOS/actions/runs/52884613258)
 
 Observed result:
 - `cargo fmt --all -- --check`: passed.
 - `cargo clippy --workspace --all-targets -- -D warnings`: passed.
 - `cargo test --workspace --locked`: passed.
+- Rust toolchain: pinned to `1.101.0` in `rust-toolchain.toml` and installed explicitly by CI.
 
-The documentation/governance workflow also passed Markdown-link and register validation, YAML parsing, and `bash -n` syntax validation of `scripts/build-live-image.sh`. These checks apply only to the recorded commit and their defined scope. They do not establish successful Debian image generation, UEFI boot, hardware compatibility, encryption, installer safety, or runtime security-control readiness.
+The documentation/governance workflow also passed Markdown-link and five-register validation, YAML parsing, and `bash -n` syntax validation of `scripts/build-live-image.sh`. These checks apply only to the recorded commit and their defined scope. They do not establish successful Debian image generation, UEFI boot, hardware compatibility, encryption, installer safety, or runtime security-control readiness.
 
 ## Open controls
 
