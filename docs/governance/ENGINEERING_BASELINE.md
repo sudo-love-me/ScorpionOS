@@ -46,6 +46,10 @@ Observed result:
 
 The documentation/governance workflow also passed Markdown-link and five-register validation, YAML parsing, and `bash -n` syntax validation of `scripts/build-live-image.sh`. These checks apply only to the recorded commit and their defined scope. They do not establish successful Debian image generation, UEFI boot, hardware compatibility, encryption, installer safety, or runtime security-control readiness.
 
+## Historical image evidence
+
+A prior ISO exists from local checkout commit `e78007e84637c28d2f6fe3dc5aa61d7cab96c62d` (339,738,624 bytes; SHA-256 `c5aafaecd2b6cd749b04d78ea83f2f3a9f8aefb339fef8f47460e8b585bf6653`). Its ISO 9660 structure included BIOS and UEFI El Torito entries, but QEMU/OVMF attempts stalled at graphical-mode screens and did not reach a verified live-boot hand-off. This artifact predates the current guarded build script and is not accepted as current build or boot evidence.
+
 ## Open controls
 
 - Review the proposed Cargo dependency-policy gate in PR #2; it is not yet an accepted control on the default branch.
