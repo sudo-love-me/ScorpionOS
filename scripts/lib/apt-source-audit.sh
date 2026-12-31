@@ -72,7 +72,7 @@ scorpionos_audit_apt_sources() {
         }
         function finish_deb822() {
             if (!stanza_seen) return
-            if (types != "deb" || uri_count != 1 || suite_count != 1 ||
+            if (types_count != 1 || types != "deb" || uri_count != 1 || suite_count != 1 ||
                 component_count != 1 || enabled_count > 1 ||
                 (enabled_count == 1 && enabled != "yes")) {
                 invalid = 1
@@ -81,7 +81,7 @@ scorpionos_audit_apt_sources() {
             }
             stanza_seen = 0
             types = uri = suite = component = enabled = ""
-            uri_count = suite_count = component_count = enabled_count = 0
+            types_count = uri_count = suite_count = component_count = enabled_count = 0
         }
         BEGIN {
             invalid = 0
@@ -132,7 +132,7 @@ scorpionos_audit_apt_sources() {
             value = trim(substr(line, separator + 1))
             stanza_seen = 1
             if (key == "types") {
-                if (types != "") invalid = 1
+                types_count++
                 types = value
             } else if (key == "uris") {
                 if (uri_count != 0) invalid = 1
