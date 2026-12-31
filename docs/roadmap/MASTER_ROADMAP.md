@@ -10,7 +10,7 @@
 
 ## Product vision
 
-ScorpionOS is primarily a privacy-first, Tails-inspired live operating system. It should boot from removable media, avoid writing to the host computer's internal storage by default, keep session state volatile where practical, and route supported application traffic through Tor with fail-closed protections. Encrypted persistence may be offered only as an explicit, feature-scoped opt-in.
+ScorpionOS is a privacy-focused, Debian-based live operating system for authorized digital forensics and defensive cybersecurity. Its approved product identity has three separately selectable boot modes: **INVESTIGATOR** (forensics and evidence integrity), **CLANDESTINE** (privacy-focused computing with Tor-protected supported traffic or blocking), and **ASSASSIN** (a controlled hybrid workflow with forensic tools network-denied by default and approved privacy applications on the protected route). The modes initially share one Debian base, kernel, initramfs, and privileged foundation; separate boot entries do not provide kernel-level isolation. See [ADR 0007](../decisions/0007-three-mode-product-architecture.md) and the [Three-Mode Product and Engineering Plan](SCORPIONOS_THREE_MODE_PLAN.md). The common system remains live-first, volatile by default, and avoids automatic internal-drive mounting. Encrypted persistence may be offered only as an explicit, feature-scoped opt-in.
 
 The project will provide a curated set of cybersecurity tools for authorized defensive work, including network diagnostics and packet analysis, host auditing, vulnerability assessment, digital forensics, and isolated malware-analysis research. Tool availability does not grant permission to test systems without authorization.
 
@@ -81,7 +81,9 @@ Each approval request must state exact scope, benefit, risks, affected data/devi
 
 | Decision | Direction | Status |
 |---|---|---|
-| Primary product | Tails-inspired, privacy-first live OS | **Approved 2026-12-30** |
+| Primary product | Debian-based, privacy-focused live OS for authorized forensics and defensive cybersecurity | **Approved 2026-12-30; three-mode refinement approved 2026-12-31** |
+| Boot modes | INVESTIGATOR (forensics); CLANDESTINE (privacy); ASSASSIN (controlled hybrid) | **Approved 2026-12-31; ADR 0007** |
+| Mode isolation | Three profiles share the initial kernel and privileged base; no claim of kernel isolation | Initial architecture constraint; stronger isolation requires separate threat review and tests |
 | Base distribution | Debian Stable (Debian 13 Trixie current baseline) | Approved direction; lifecycle tracking required |
 | Image builder | Debian `live-build` first prototype candidate | [ADR 0006](../decisions/0006-debian-live-image-builder-selection.md) Proposed; accept only after prototype evidence and owner review |
 | Network | Tor-first with fail-closed enforcement | Approved direction; design and tests pending |
