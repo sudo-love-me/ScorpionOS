@@ -34,11 +34,13 @@ The owner approved the Tails-inspired, privacy-first live OS direction recorded 
 
 ## Current CI and security-analysis evidence
 
-Latest verified PR head: `ebfa0a2f126769868a4ac1cedb5ca87dbb24e06d`.
+Latest verified PR head at the time of this record: `d60522e089d5a0732321a56124cb4f47692629df`.
 
-- [Rust checks](https://github.com/sudo-love-me/ScorpionOS/actions/runs/52946628475): passed.
-- [Documentation and governance checks](https://github.com/sudo-love-me/ScorpionOS/actions/runs/52946628282): passed.
-- [CodeQL security analysis](https://github.com/sudo-love-me/ScorpionOS/actions/runs/52946628297): passed for the configured Rust and GitHub Actions analyses.
+- [Rust checks](https://github.com/sudo-love-me/ScorpionOS/actions/runs/52948969501): passed.
+- [Documentation and governance checks](https://github.com/sudo-love-me/ScorpionOS/actions/runs/52948969453): passed, including the shell regression suites for snapshot inputs, build configuration, and APT source auditing.
+- [CodeQL security analysis](https://github.com/sudo-love-me/ScorpionOS/actions/runs/52948969481): passed for the configured Rust and GitHub Actions analyses.
+
+These results verify configured CI execution on the recorded commit only. They do not establish a successful Debian ISO build, reproducibility, UEFI boot, or absence of all vulnerabilities.
 
 The CodeQL workflow completed successfully, including its analysis/upload action. This records successful execution of the configured scan, not a claim that the repository is vulnerability-free. Review and triage of any reported alerts remains a separate security task. These CI checks do not execute the Debian image build or establish successful UEFI boot, hardware compatibility, encryption, installer safety, or runtime privacy controls.
 
