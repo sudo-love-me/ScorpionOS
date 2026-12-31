@@ -82,12 +82,10 @@ if scorpionos_validate_build_config_layout "${SOURCE}"; then
 fi
 unset -f find
 
-# Inject a find failure in the manifest pipeline after layout validation.
-# The first five find calls belong to tree/layout validation; call six hashes.
-find_calls=0
+# Inject failure only for the manifest pipeline's relative-tree traversal.
+# Layout validation uses the absolute configuration directory as its find root.
 find() {
-    find_calls=$((find_calls + 1))
-    if [[ "${find_calls}" -ge 6 ]]; then
+    if [[ "${1:-}" == "." ]]; then
         return 1
     fi
     command find "$@"
@@ -100,10 +98,8 @@ fi
 unset -f find
 
 # Verification must also reject a failed hash pipeline and clean its temporary file.
-find_calls=0
 find() {
-    find_calls=$((find_calls + 1))
-    if [[ "${find_calls}" -ge 6 ]]; then
+    if [[ "${1:-}" == "." ]]; then
         return 1
     fi
     command find "$@"
