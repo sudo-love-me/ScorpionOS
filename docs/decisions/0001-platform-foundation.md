@@ -1,7 +1,9 @@
 # ADR 0001: Use Fedora Linux as the initial platform
 
-- **Status:** Proposed
-- **Date:** 2026-12-30
+- **Status:** Superseded by ADR 0005 (owner-approved 2026-12-30)
+- **Original proposal date:** 2026-12-30
+
+> **Historical record:** This Fedora-based installed-desktop proposal is retained for decision history only. It is not the current ScorpionOS architecture or implementation baseline. ADR 0005 supersedes this proposal and establishes the Debian Stable, privacy-first live-system direction. Debian 13 Trixie is the current implementation baseline; the specific `live-build` selection remains proposed under ADR 0006.
 
 ## Context
 
