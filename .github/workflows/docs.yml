@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   documentation:
-    name: Validate documentation, YAML, registers, and build-script syntax
+    name: Validate documentation, CSV registers, and workflow YAML
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
