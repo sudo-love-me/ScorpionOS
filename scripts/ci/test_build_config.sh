@@ -22,6 +22,7 @@ printf 'curl\nca-certificates\n' > "${SOURCE}/package-lists/base.list.chroot"
 chmod 0600 -- "${SOURCE}/package-lists/base.list.chroot"
 
 scorpionos_validate_build_config_tree "${SOURCE}" || fail "safe configuration tree rejected"
+scorpionos_validate_build_config_layout "${SOURCE}" || fail "safe package-list-only configuration layout rejected"
 scorpionos_write_build_config_manifest "${SOURCE}" "${MANIFEST}" || fail "manifest creation failed"
 cp -a -- "${SOURCE}" "${COPY}"
 scorpionos_verify_build_config_manifest "${COPY}" "${MANIFEST}" || fail "unchanged copy did not match manifest"
@@ -56,5 +57,17 @@ if scorpionos_validate_build_config_tree "${SOURCE}"; then
     fail "group/world-writable file was accepted"
 fi
 chmod 0600 -- "${SOURCE}/package-lists/base.list.chroot"
+
+mkdir -m 0700 -- "${SOURCE}/archives"
+if scorpionos_validate_build_config_layout "${SOURCE}"; then
+    fail "custom APT archives directory was accepted"
+fi
+rmdir -- "${SOURCE}/archives"
+
+mkdir -m 0700 -- "${SOURCE}/auto"
+if scorpionos_validate_build_config_layout "${SOURCE}"; then
+    fail "live-build auto configuration directory was accepted"
+fi
+rmdir -- "${SOURCE}/auto"
 
 printf 'Build configuration integrity tests passed.\n'
