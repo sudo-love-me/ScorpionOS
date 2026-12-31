@@ -35,9 +35,18 @@ scorpionos_audit_apt_sources() {
         unexpected_entry="$(find "${sources_dir}" -mindepth 1 -maxdepth 1 -type f ! -name '*.list' ! -name '*.sources' -print -quit)" || return 1
         [[ -z "${unexpected_entry}" ]] || return 1
 
+        # Process substitution hides the producer's exit status. Capture the
+        # NUL-delimited result in a private temporary file and check find directly.
+        local source_file_list
+        source_file_list="$(mktemp)" || return 1
+        if ! find "${sources_dir}" -mindepth 1 -maxdepth 1 -type f \\( -name '*.list' -o -name '*.sources' \\) -print0 > "${source_file_list}"; then
+            rm -f -- "${source_file_list}"
+            return 1
+        fi
         while IFS= read -r -d '' source_file; do
             source_files+=("${source_file}")
-        done < <(find "${sources_dir}" -mindepth 1 -maxdepth 1 -type f \( -name '*.list' -o -name '*.sources' \) -print0)
+        done < "${source_file_list}"
+        rm -f -- "${source_file_list}" || return 1
     fi
     (( ${#source_files[@]} > 0 )) || return 1
 
