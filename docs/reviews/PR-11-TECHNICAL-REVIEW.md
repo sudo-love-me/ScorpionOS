@@ -175,3 +175,17 @@ No successful guarded ISO build, reproducibility comparison, or conclusive UEFI 
 
 **NOT APPROVED FOR MERGE.** CI is green on the exact PR head, and the two source defects F-05/F-06 have passing regression tests. F-01/F-02/F-03 remain high-severity release acceptance blockers. Keep the PR draft until the guarded ISO build, independent rebuild, and UEFI boot gates pass. No merge to `main` is authorized by this review.
 
+### F-07 — Root build sourced mutable helper code from a user-owned checkout
+
+**Severity:** High  
+**Status:** Source-level mitigation implemented; target-VM verification pending
+
+The root-only build script sourced helper libraries from the repository checkout and later sourced the APT audit helper after the build. The earlier implementation allowed a non-root-owned checkout and used `runuser` only for Git metadata inspection. That did not protect the sourced helper files from concurrent replacement by the checkout owner while the build ran as root.
+
+**Impact:** A local unprivileged user with write access to the checkout could potentially replace a helper before it was sourced by the privileged build, crossing the intended user/root trust boundary.
+
+**Remediation:** Before sourcing any repository-controlled helper, the script now requires the complete checkout to be root-owned and rejects any group/world-writable entry. Git metadata is then inspected directly from this trusted checkout. The build documentation now requires a fresh root-owned clone of the exact reviewed commit in the disposable VM.
+
+**Verification:** Current CI can verify Bash syntax and helper regression tests, but cannot prove the target VM checkout ownership and root execution path. The exact commit must be cloned root-owned in the disposable Debian VM and the guarded build must confirm the preflight passes. This changes the operator prerequisite: a normal user-owned working checkout is intentionally rejected.
+
+
