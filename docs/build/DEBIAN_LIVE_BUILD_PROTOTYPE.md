@@ -145,3 +145,6 @@ The APT source audit also checks the exit status of the final NUL-delimited sour
 
 
 The APT enumeration regression coverage also verifies that temporary-file creation failure aborts the audit and that a temporary file created before an injected `find` failure is removed. These tests protect both fail-closed behavior and cleanup of the security-sensitive discovery path.
+
+
+The APT source audit regression suite also instruments a successful enumeration and verifies that its private temporary file is removed before the audit returns success. This complements the existing failure-path cleanup test and covers both normal and error exits from the discovery step.
