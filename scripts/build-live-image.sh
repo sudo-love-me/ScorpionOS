@@ -7,12 +7,12 @@ readonly CONFIG_SOURCE="${REPO_ROOT}/config"
 readonly DEFAULT_BUILD_DIR="/var/tmp/scorpionos-live-build"
 BUILD_DIR="${SCORPIONOS_BUILD_DIR:-${DEFAULT_BUILD_DIR}}"
 
-log() { printf '[scorpionos-live-build] %s\\n' "$*"; }
-fail() { printf '[scorpionos-live-build] ERROR: %s\\n' "$*" >&2; exit 1; }
+log() { printf '[scorpionos-live-build] %s\n' "$*"; }
+fail() { printf '[scorpionos-live-build] ERROR: %s\n' "$*" >&2; exit 1; }
 
 on_error() {
     local exit_code=$?
-    printf '[scorpionos-live-build] ERROR: command failed at line %s (exit %s).\\n' "${BASH_LINENO[0]:-unknown}" "${exit_code}" >&2
+    printf '[scorpionos-live-build] ERROR: command failed at line %s (exit %s).\n' "${BASH_LINENO[0]:-unknown}" "${exit_code}" >&2
     exit "$exit_code"
 }
 trap on_error ERR
@@ -41,27 +41,27 @@ cp -a -- "${CONFIG_SOURCE}" "${BUILD_DIR}/config"
 cd -- "${BUILD_DIR}"
 
 log "Generating Debian 13 amd64 live-build configuration."
-lb config \\
-    --ignore-system-defaults \\
-    --mode debian \\
-    --system live \\
-    --distribution trixie \\
-    --architecture amd64 \\
-    --binary-image iso-hybrid \\
-    --archive-areas main \\
-    --security true \\
-    --updates true \\
-    --firmware-binary false \\
-    --firmware-chroot false \\
-    --debian-installer none \\
-    --apt-recommends false \\
+lb config \
+    --ignore-system-defaults \
+    --mode debian \
+    --system live \
+    --distribution trixie \
+    --architecture amd64 \
+    --binary-image iso-hybrid \
+    --archive-areas main \
+    --security true \
+    --updates true \
+    --firmware-binary false \
+    --firmware-chroot false \
+    --debian-installer none \
+    --apt-recommends false \
     --bootappend-live "boot=live components hostname=scorpionos"
 
 log "Building the prototype ISO. This step requires network access to Debian package mirrors."
 lb build
 
 log "Build completed. Candidate ISO files:"
-find "${BUILD_DIR}" -maxdepth 1 -type f -name '*.iso' -printf '%p (%s bytes)\\n'
+find "${BUILD_DIR}" -maxdepth 1 -type f -name '*.iso' -printf '%p (%s bytes)\n'
 
 log "SHA-256 checksums:"
 find "${BUILD_DIR}" -maxdepth 1 -type f -name '*.iso' -print0 | sort -z | xargs -0 -r sha256sum
