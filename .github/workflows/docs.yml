@@ -36,12 +36,15 @@ jobs:
       - name: Validate available GitHub workflow and issue-form YAML syntax
         shell: bash
         run: |
-          set -euo pipefail
+          set -Eeuo pipefail
           yaml_dirs=(.github/workflows)
           if [[ -d .github/ISSUE_TEMPLATE ]]; then
             yaml_dirs+=(.github/ISSUE_TEMPLATE)
           fi
-          mapfile -t yaml_files < <(find "${yaml_dirs[@]}" -type f \( -name '*.yml' -o -name '*.yaml' \) -print | sort)
+          yaml_list="$(mktemp)"
+          trap 'rm -f -- "${yaml_list}"' EXIT
+          find "${yaml_dirs[@]}" -type f \( -name '*.yml' -o -name '*.yaml' \) -print | LC_ALL=C sort > "${yaml_list}"
+          mapfile -t yaml_files < "${yaml_list}"
           if [[ "${#yaml_files[@]}" -eq 0 ]]; then
             echo "No GitHub YAML files found; refusing a vacuous pass."
             exit 1
