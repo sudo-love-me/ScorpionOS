@@ -192,4 +192,34 @@ if scorpionos_audit_apt_sources "${APT_ETC}" "${DEBIAN_URI}" "${SECURITY_URI}" >
 fi
 rm -- "${APT_ETC}/sources.list.d/unsafe.list"
 
+# A failure to create the enumeration temporary file must fail closed.
+mktemp() {
+    return 1
+}
+if scorpionos_audit_apt_sources "${APT_ETC}" "${DEBIAN_URI}" "${SECURITY_URI}" >/dev/null 2>&1; then
+    fail "APT source audit accepted a failed temporary-file creation"
+fi
+unset -f mktemp
+
+# A failed enumeration must remove the temporary file it created.
+APT_AUDIT_TEMP_FILE="${TEST_ROOT}/apt-source-enumeration.tmp"
+mktemp() {
+    : > "${APT_AUDIT_TEMP_FILE}" || return 1
+    printf '%s\\n' "${APT_AUDIT_TEMP_FILE}"
+}
+find() {
+    local argument
+    for argument in "$@"; do
+        if [[ "${argument}" == "-print0" ]]; then
+            return 1
+        fi
+    done
+    command find "$@"
+}
+if scorpionos_audit_apt_sources "${APT_ETC}" "${DEBIAN_URI}" "${SECURITY_URI}" >/dev/null 2>&1; then
+    fail "APT source audit accepted failed enumeration after temporary-file creation"
+fi
+[[ ! -e "${APT_AUDIT_TEMP_FILE}" ]] || fail "APT source audit left its enumeration temporary file after failure"
+unset -f mktemp find
+
 printf 'APT source audit tests passed.\n'
