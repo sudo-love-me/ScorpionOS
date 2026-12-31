@@ -32,7 +32,7 @@ Define the minimum evidence required before ScorpionOS advances from its Rust wo
 
 The owner approved the Tails-inspired, privacy-first live OS direction recorded in [ADR 0005](../decisions/0005-tails-inspired-live-privacy-architecture.md). The primary product is an amnesic live system with Tor-first fail-closed networking, no automatic internal-drive access, optional encrypted persistence disabled by default, and a curated defensive cybersecurity toolkit. This is a direction decision, not implementation or test evidence.
 
-## Current verified baseline
+## Last recorded CI baseline
 
 Commit: `a7a17fbeb2b062ddc0f6656c421f387a91ba7b23`
 
@@ -46,18 +46,21 @@ Observed result:
 
 The documentation/governance workflow also passed Markdown-link and five-register validation, YAML parsing, and `bash -n` syntax validation of `scripts/build-live-image.sh`. These checks apply only to the recorded commit and their defined scope. They do not establish successful Debian image generation, UEFI boot, hardware compatibility, encryption, installer safety, or runtime security-control readiness.
 
-## Historical image evidence
+## Repository security controls
 
-A prior ISO exists from local checkout commit `e78007e84637c28d2f6fe3dc5aa61d7cab96c62d` (339,738,624 bytes; SHA-256 `c5aafaecd2b6cd749b04d78ea83f2f3a9f8aefb339fef8f47460e8b585bf6653`). Its ISO 9660 structure included BIOS and UEFI El Torito entries, but QEMU/OVMF attempts stalled at graphical-mode screens and did not reach a verified live-boot hand-off. This artifact predates the current guarded build script and is not accepted as current build or boot evidence.
+The active `ScorpionOS Protected Branches` ruleset (verified 2026-12-31) targets `main` and `architecture/tails-inspired-live-privacy-pivot`. It blocks deletion and force-pushes, requires pull requests, requires the Rust and documentation CI checks with strict up-to-date status, and requires CodeQL scanning with high-or-higher security alerts and error-level alert thresholds. No bypass actors are configured.
+
+The pull-request rule currently requires zero approving reviews. This avoids a self-approval deadlock for the single-owner project, but it does not enforce an independent reviewer. The project owner must inspect the complete diff and evidence before deciding whether to merge. The ruleset is an enforcement control, not evidence that a particular change is safe.
+
+A CodeQL workflow has now been added for Rust source and GitHub Actions workflows. Its first successful scan and uploaded results are still pending; do not treat the workflow file itself as completed security verification.
 
 ## Open controls
 
-- Review the proposed Cargo dependency-policy gate in PR #2; it is not yet an accepted control on the default branch.
 - Verify GitHub secret scanning and push protection; the available repository read interface did not expose these settings.
-- Dependabot configuration for Cargo and GitHub Actions is present on `main`; verify that vulnerability alerts and security updates are enabled in repository settings.
-- Complete branch protection: the active `main` ruleset currently requires zero approvals and no CI status checks; PR #11's base branch is not protected. Define an owner-safe review/bypass policy before changing enforcement.
+- Verify that Dependabot vulnerability alerts and security updates are enabled in repository settings; Cargo and GitHub Actions update schedules are configured.
 - Pin the Debian package repository state to an immutable snapshot before claiming reproducibility; the current `trixie` suite is moving even though resolved package versions are recorded.
-- Run the build, second-build comparison, and QEMU/OVMF verification in a disposable VM before considering the builder proposal accepted.
+- Run the current guarded build, perform a second-build comparison, and complete QEMU/OVMF verification in a disposable VM before considering the builder proposal accepted.
+- Keep hardware compatibility, amnesia, no-host-write behavior, Tor enforcement, persistence, and runtime security controls marked unimplemented or unverified until their tests pass.
 
 ## Change control
 
