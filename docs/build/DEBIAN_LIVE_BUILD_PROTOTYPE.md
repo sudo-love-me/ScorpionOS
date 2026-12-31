@@ -142,3 +142,6 @@ This remains a post-build configuration audit. It does not prevent an unsafe sou
 
 
 The APT source audit also checks the exit status of the final NUL-delimited source-file enumeration. It does not use process substitution for this security-sensitive discovery step because Bash process substitution does not propagate the producer command's exit status to the consuming loop. The audit now captures the result in a private temporary file, checks `find` directly, and removes the temporary file before parsing. A regression test injects failure specifically into this final enumeration and requires the audit to reject the source tree. This closes a traversal-error path that could otherwise have been mistaken for an empty source-file list.
+
+
+The APT enumeration regression coverage also verifies that temporary-file creation failure aborts the audit and that a temporary file created before an injected `find` failure is removed. These tests protect both fail-closed behavior and cleanup of the security-sensitive discovery path.
