@@ -13,14 +13,28 @@ scorpionos_audit_apt_sources() {
     [[ "${debian_uri}" == https://snapshot.debian.org/archive/debian/*/ ]] || return 1
     [[ "${security_uri}" == https://snapshot.debian.org/archive/debian-security/*/ ]] || return 1
 
-    local unsafe_source
-    unsafe_source="$(find "${apt_etc}" \( -name sources.list -o -name '*.list' -o -name '*.sources' \) ! -type f -print -quit)"
-    [[ -z "${unsafe_source}" ]] || return 1
+    # APT reads sources.list and direct entries in sources.list.d only.
+    # Nested directories are not active source locations and fail closed.
+    local sources_list="${apt_etc}/sources.list"
+    local sources_dir="${apt_etc}/sources.list.d"
+    [[ ! -L "${sources_list}" ]] || return 1
+    [[ ! -e "${sources_list}" || -f "${sources_list}" ]] || return 1
+    [[ ! -L "${sources_dir}" ]] || return 1
+    [[ ! -e "${sources_dir}" || -d "${sources_dir}" ]] || return 1
 
     local -a source_files=()
-    mapfile -d '' -t source_files < <(
-        find "${apt_etc}" -type f \( -name sources.list -o -name '*.list' -o -name '*.sources' \) -print0 | LC_ALL=C sort -z
-    )
+    if [[ -f "${sources_list}" ]]; then
+        source_files+=("${sources_list}")
+    fi
+    if [[ -d "${sources_dir}" ]]; then
+        # Reject symlinks, directories, sockets, FIFOs, and other special objects.
+        [[ -z "$(find "${sources_dir}" -mindepth 1 -maxdepth 1 ! -type f -print -quit)" ]] || return 1
+        # Only .list and .sources files are permitted in this prototype.
+        [[ -z "$(find "${sources_dir}" -mindepth 1 -maxdepth 1 -type f ! \\( -name '*.list' -o -name '*.sources' \\) -print -quit)" ]] || return 1
+        while IFS= read -r -d '' source_file; do
+            source_files+=("${source_file}")
+        done < <(find "${sources_dir}" -mindepth 1 -maxdepth 1 -type f \\( -name '*.list' -o -name '*.sources' \\) -print0)
+    fi
     (( ${#source_files[@]} > 0 )) || return 1
 
     awk -v debian_uri="${debian_uri}" -v security_uri="${security_uri}" '
