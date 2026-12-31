@@ -3,7 +3,7 @@
 - **Status:** Accepted product and architecture direction; implementation not started
 - **Date:** 2026-12-31
 - **Decision owner:** Project owner
-- **Related decisions:** [ADR 0005 — Tails-Inspired Privacy-First Live Operating System](0005-tails-inspired-live-privacy-architecture.md); [ADR 0006 — Debian Live Image Builder Selection](0006-debian-live-image-builder-selection.md)
+- **Related documents:** [Three-Mode Product and Engineering Plan](../roadmap/SCORPIONOS_THREE_MODE_PLAN.md)
 - **Scope:** Product identity, boot-mode boundaries, security policy, and implementation sequencing
 
 ## Context
