@@ -73,7 +73,7 @@ scorpionos_audit_apt_sources() {
                 if (line == "" || line ~ /^#/) next
                 # Source options can override APT trust and validation behavior.
                 # This prototype deliberately permits no per-source options.
-                if (line !~ /^deb[[:space:]]+/ || line ~ /^deb[[:space:]]+\\[/) {
+                if (line !~ /^deb[[:space:]]+/ || line ~ /^deb[[:space:]]+\[/) {
                     invalid = 1
                     next
                 }
