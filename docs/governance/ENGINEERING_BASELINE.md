@@ -33,6 +33,10 @@ Define the minimum evidence required before ScorpionOS advances from its Rust wo
 
 The owner approved the Tails-inspired, privacy-first live OS direction recorded in [ADR 0005](../decisions/0005-tails-inspired-live-privacy-architecture.md). The primary product is an amnesic live system with Tor-first fail-closed networking, no automatic internal-drive access, optional encrypted persistence disabled by default, and a curated defensive cybersecurity toolkit. This is a direction decision, not implementation or test evidence.
 
+## Approved three-mode product identity (2026-12-31)
+
+The owner approved [ADR 0007 — Three-Mode ScorpionOS Product Architecture](../decisions/0007-three-mode-product-architecture.md). The product has three intended boot profiles: **INVESTIGATOR** (authorized forensics and evidence integrity), **CLANDESTINE** (privacy-focused computing with Tor-protected supported traffic or blocking), and **ASSASSIN** (controlled hybrid workflow; forensic tools network-denied by default and approved research applications use the protected route). The [Three-Mode Product and Engineering Plan](../roadmap/SCORPIONOS_THREE_MODE_PLAN.md) is the planning baseline. These profiles are not implemented. Initial profiles share a kernel and privileged foundation; separate boot entries do not constitute kernel isolation. Runtime mode implementation is sequenced after successful current ISO build, second-build comparison, and QEMU/OVMF UEFI verification.
+
 ## Current CI and security-analysis evidence
 
 Latest verified PR head: `187ea98ab79670f83ea508b9c6baec3e3d8ef376`.
