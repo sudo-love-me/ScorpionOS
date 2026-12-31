@@ -32,19 +32,15 @@ Define the minimum evidence required before ScorpionOS advances from its Rust wo
 
 The owner approved the Tails-inspired, privacy-first live OS direction recorded in [ADR 0005](../decisions/0005-tails-inspired-live-privacy-architecture.md). The primary product is an amnesic live system with Tor-first fail-closed networking, no automatic internal-drive access, optional encrypted persistence disabled by default, and a curated defensive cybersecurity toolkit. This is a direction decision, not implementation or test evidence.
 
-## Last recorded CI baseline
+## Current CI and security-analysis evidence
 
-Commit: `a7a17fbeb2b062ddc0f6656c421f387a91ba7b23`
+Latest verified PR head: `e88465827ce85837987fc522b2407a622d2dbc96`.
 
-GitHub Actions runs: [Rust checks](https://github.com/sudo-love-me/ScorpionOS/actions/runs/52884898584) and [documentation/governance checks](https://github.com/sudo-love-me/ScorpionOS/actions/runs/52884898574)
+- [Rust checks](https://github.com/sudo-love-me/ScorpionOS/actions/runs/52889231538): passed.
+- [Documentation and governance checks](https://github.com/sudo-love-me/ScorpionOS/actions/runs/52889231543): passed.
+- [CodeQL security analysis](https://github.com/sudo-love-me/ScorpionOS/actions/runs/52889231600): passed for the configured Rust and GitHub Actions analyses.
 
-Observed result:
-- `cargo fmt --all -- --check`: passed.
-- `cargo clippy --workspace --all-targets -- -D warnings`: passed.
-- `cargo test --workspace --locked`: passed.
-- Rust toolchain: pinned to `1.101.0` in `rust-toolchain.toml` and installed explicitly by CI.
-
-The documentation/governance workflow also passed Markdown-link and five-register validation, YAML parsing, and `bash -n` syntax validation of `scripts/build-live-image.sh`. These checks apply only to the recorded commit and their defined scope. They do not establish successful Debian image generation, UEFI boot, hardware compatibility, encryption, installer safety, or runtime security-control readiness.
+The CodeQL workflow completed successfully, including its analysis/upload action. This records successful execution of the configured scan, not a claim that the repository is vulnerability-free. Review and triage of any reported alerts remains a separate security task. These CI checks do not execute the Debian image build or establish successful UEFI boot, hardware compatibility, encryption, installer safety, or runtime privacy controls.
 
 ## Repository security controls
 
@@ -52,12 +48,11 @@ The active `ScorpionOS Protected Branches` ruleset (verified 2026-12-31) targets
 
 The pull-request rule currently requires zero approving reviews. This avoids a self-approval deadlock for the single-owner project, but it does not enforce an independent reviewer. The project owner must inspect the complete diff and evidence before deciding whether to merge. The ruleset is an enforcement control, not evidence that a particular change is safe.
 
-A CodeQL workflow has now been added for Rust source and GitHub Actions workflows. Its first successful scan and uploaded results are still pending; do not treat the workflow file itself as completed security verification.
-
 ## Open controls
 
 - Verify GitHub secret scanning and push protection; the available repository read interface did not expose these settings.
 - Verify that Dependabot vulnerability alerts and security updates are enabled in repository settings; Cargo and GitHub Actions update schedules are configured.
+- Add a dependency vulnerability and license policy before accepting third-party Rust crates or other new dependencies. The current workspace manifests contain only internal path dependencies; this does not remove the need to review third-party GitHub Actions and future dependency additions.
 - Pin the Debian package repository state to an immutable snapshot before claiming reproducibility; the current `trixie` suite is moving even though resolved package versions are recorded.
 - Run the current guarded build, perform a second-build comparison, and complete QEMU/OVMF verification in a disposable VM before considering the builder proposal accepted.
 - Keep hardware compatibility, amnesia, no-host-write behavior, Tor enforcement, persistence, and runtime security controls marked unimplemented or unverified until their tests pass.
