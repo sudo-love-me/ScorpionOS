@@ -12,6 +12,8 @@ readonly CONFIG_SOURCE="${REPO_ROOT}/config"
 readonly DEFAULT_BUILD_DIR="/var/tmp/scorpionos-live-build"
 BUILD_DIR="${SCORPIONOS_BUILD_DIR:-${DEFAULT_BUILD_DIR}}"
 BUILD_TIMEOUT_SECONDS="${SCORPIONOS_BUILD_TIMEOUT_SECONDS:-14400}"
+DEBIAN_SNAPSHOT="${SCORPIONOS_DEBIAN_SNAPSHOT:-}"
+SECURITY_SNAPSHOT="${SCORPIONOS_SECURITY_SNAPSHOT:-}"
 
 log() { printf '[scorpionos-live-build] %s\n' "$*"; }
 fail() { printf '[scorpionos-live-build] ERROR: %s\n' "$*" >&2; exit 1; }
@@ -33,6 +35,23 @@ trap on_error ERR
 . /etc/os-release
 [[ "${ID:-}" == "debian" && "${VERSION_CODENAME:-}" == "trixie" ]] || fail "Only Debian 13 (Trixie) is permitted for this prototype."
 [[ "$(dpkg --print-architecture)" == "amd64" ]] || fail "Only amd64 is permitted for this prototype."
+
+# Snapshot timestamps are mandatory inputs: never fall back to moving mirrors.
+validate_snapshot_timestamp() {
+    local name="$1"
+    local value="$2"
+    local parsed
+    [[ "${value}" =~ ^[0-9]{8}T[0-9]{6}Z$ ]] || fail "${name} must use the exact UTC format YYYYMMDDTHHMMSSZ."
+    parsed="$(date -u -d "${value:0:8} ${value:9:2}:${value:11:2}:${value:13:2}" +%Y%m%dT%H%M%SZ 2>/dev/null)" || fail "${name} is not a valid calendar timestamp."
+    [[ "${parsed}" == "${value}" ]] || fail "${name} is not a valid UTC timestamp."
+    [[ "${value}" < "$(date -u +%Y%m%dT%H%M%SZ)" ]] || fail "${name} must be earlier than the current UTC time."
+}
+[[ -n "${DEBIAN_SNAPSHOT}" ]] || fail "Set SCORPIONOS_DEBIAN_SNAPSHOT to a verified immutable Debian snapshot timestamp."
+[[ -n "${SECURITY_SNAPSHOT}" ]] || fail "Set SCORPIONOS_SECURITY_SNAPSHOT to a verified immutable Debian Security snapshot timestamp."
+validate_snapshot_timestamp "SCORPIONOS_DEBIAN_SNAPSHOT" "${DEBIAN_SNAPSHOT}"
+validate_snapshot_timestamp "SCORPIONOS_SECURITY_SNAPSHOT" "${SECURITY_SNAPSHOT}"
+DEBIAN_SNAPSHOT_URL="https://snapshot.debian.org/archive/debian/${DEBIAN_SNAPSHOT}/"
+SECURITY_SNAPSHOT_URL="https://snapshot.debian.org/archive/debian-security/${SECURITY_SNAPSHOT}/"
 command -v lb >/dev/null 2>&1 || fail "live-build is missing. Install it from the configured Debian 13 main archive."
 command -v timeout >/dev/null 2>&1 || fail "GNU timeout is required to bound the build duration."
 command -v git >/dev/null 2>&1 || fail "git is required to record the exact source commit."
@@ -85,6 +104,10 @@ log "Recording source and toolchain metadata."
     printf 'architecture=%s\n' "$(dpkg --print-architecture)"
     printf 'live_build_version=%s\n' "$(dpkg-query -W -f='${Version}' live-build)"
     printf 'build_timeout_seconds=%s\n' "${BUILD_TIMEOUT_SECONDS}"
+    printf 'debian_snapshot_timestamp=%s\n' "${DEBIAN_SNAPSHOT}"
+    printf 'debian_snapshot_url=%s\n' "${DEBIAN_SNAPSHOT_URL}"
+    printf 'security_snapshot_timestamp=%s\n' "${SECURITY_SNAPSHOT}"
+    printf 'security_snapshot_url=%s\n' "${SECURITY_SNAPSHOT_URL}"
 } > "${BUILD_METADATA}"
 chmod 0600 -- "${BUILD_METADATA}"
 cat "${BUILD_METADATA}" | tee -a "${BUILD_LOG}"
@@ -101,6 +124,12 @@ run_logged "Generating Debian 13 amd64 live-build configuration." lb config \
     --architecture amd64 \
     --binary-image iso-hybrid \
     --archive-areas main \
+    --mirror-bootstrap "${DEBIAN_SNAPSHOT_URL}" \
+    --mirror-chroot "${DEBIAN_SNAPSHOT_URL}" \
+    --mirror-chroot-security "${SECURITY_SNAPSHOT_URL}" \
+    --mirror-binary "https://deb.debian.org/debian/" \
+    --mirror-binary-security "https://security.debian.org/debian-security/" \
+    --apt-options "--yes -oAcquire::Check-Valid-Until=false" \
     --apt-secure true \
     --security true \
     --updates true \
