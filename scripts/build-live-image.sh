@@ -118,6 +118,13 @@ readonly PACKAGE_MANIFEST="${BUILD_DIR}/binary/live/filesystem.packages"
 install -m 0600 -- "${PACKAGE_MANIFEST}" "${BUILD_DIR}/package-manifest.txt"
 log "Package manifest copied to ${BUILD_DIR}/package-manifest.txt"
 
+readonly DPKG_ADMIN_DIR="${BUILD_DIR}/chroot/var/lib/dpkg"
+[[ -s "${DPKG_ADMIN_DIR}/status" ]] || fail "live-build completed without the expected dpkg status database."
+LC_ALL=C dpkg-query --admindir="${DPKG_ADMIN_DIR}" --show --showformat='${binary:Package}\\t${Version}\\t${db:Status-Abbrev}\\n' | LC_ALL=C sort > "${BUILD_DIR}/package-versions.tsv"
+[[ -s "${BUILD_DIR}/package-versions.tsv" ]] || fail "Package version inventory is empty."
+chmod 0600 -- "${BUILD_DIR}/package-versions.tsv"
+log "Installed package/version inventory saved to ${BUILD_DIR}/package-versions.tsv"
+
 shopt -s nullglob
 iso_files=("${BUILD_DIR}"/*.iso)
 (( ${#iso_files[@]} > 0 )) || fail "live-build returned success but produced no ISO artifact."
