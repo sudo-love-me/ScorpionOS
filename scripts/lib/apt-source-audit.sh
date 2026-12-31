@@ -30,10 +30,10 @@ scorpionos_audit_apt_sources() {
         # Reject symlinks, directories, sockets, FIFOs, and other special objects.
         [[ -z "$(find "${sources_dir}" -mindepth 1 -maxdepth 1 ! -type f -print -quit)" ]] || return 1
         # Only .list and .sources files are permitted in this prototype.
-        [[ -z "$(find "${sources_dir}" -mindepth 1 -maxdepth 1 -type f ! \\( -name '*.list' -o -name '*.sources' \\) -print -quit)" ]] || return 1
+        [[ -z "$(find "${sources_dir}" -mindepth 1 -maxdepth 1 -type f ! -name '*.list' ! -name '*.sources' -print -quit)" ]] || return 1;
         while IFS= read -r -d '' source_file; do
             source_files+=("${source_file}")
-        done < <(find "${sources_dir}" -mindepth 1 -maxdepth 1 -type f \\( -name '*.list' -o -name '*.sources' \\) -print0)
+        done < <(find "${sources_dir}" -mindepth 1 -maxdepth 1 -type f \( -name '*.list' -o -name '*.sources' \) -print0)
     fi
     (( ${#source_files[@]} > 0 )) || return 1
 
