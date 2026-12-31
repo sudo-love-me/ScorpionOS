@@ -16,6 +16,8 @@ FILES = {
         ["test_id", "requirement_ids", "procedure", "environment", "expected_result", "actual_result", "result", "evidence", "commit", "reviewer", "date"], "test_id"),
     "risks": (ROOT / "docs/security/RISK_REGISTER.csv",
         ["risk_id", "description", "cause", "impact", "likelihood", "severity", "mitigation", "owner", "due_date", "residual_risk", "status"], "risk_id"),
+    "ai_work": (ROOT / "docs/ai-governance/AI_WORK_REGISTER.csv",
+        ["work_id", "issue", "tool", "model", "purpose", "files", "reviewer", "tests", "security_review", "commit", "disposition", "date"], "work_id"),
 }
 errors = 0
 
