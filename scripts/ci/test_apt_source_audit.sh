@@ -61,4 +61,65 @@ if scorpionos_audit_apt_sources "${APT_ETC}" "${DEBIAN_URI}" "${SECURITY_URI}" >
     fail "symbolic-link APT source accepted"
 fi
 
+# Reject legacy source options that can bypass APT authentication.
+rm -f -- "${APT_ETC}/sources.list.d/unsafe.list"
+cat > "${APT_ETC}/sources.list" <<EOF
+deb [trusted=yes] ${DEBIAN_URI} trixie main
+deb ${SECURITY_URI} trixie-security main
+EOF
+if scorpionos_audit_apt_sources "${APT_ETC}" "${DEBIAN_URI}" "${SECURITY_URI}" >/dev/null 2>&1; then
+    fail "legacy trusted=yes source option accepted"
+fi
+
+# Reject Deb822 trust bypasses and unknown fields.
+cat > "${APT_ETC}/sources.list.d/debian.sources" <<EOF
+Types: deb
+URIs: ${DEBIAN_URI}
+Suites: trixie
+Components: main
+Trusted: yes
+
+Types: deb
+URIs: ${SECURITY_URI}
+Suites: trixie-security
+Components: main
+EOF
+if scorpionos_audit_apt_sources "${APT_ETC}" "${DEBIAN_URI}" "${SECURITY_URI}" >/dev/null 2>&1; then
+    fail "Deb822 Trusted: yes field accepted"
+fi
+
+# Reject invalid and duplicate Enabled fields.
+cat > "${APT_ETC}/sources.list.d/debian.sources" <<EOF
+Types: deb
+URIs: ${DEBIAN_URI}
+Suites: trixie
+Components: main
+Enabled: maybe
+
+Types: deb
+URIs: ${SECURITY_URI}
+Suites: trixie-security
+Components: main
+EOF
+if scorpionos_audit_apt_sources "${APT_ETC}" "${DEBIAN_URI}" "${SECURITY_URI}" >/dev/null 2>&1; then
+    fail "invalid Deb822 Enabled value accepted"
+fi
+
+cat > "${APT_ETC}/sources.list.d/debian.sources" <<EOF
+Types: deb
+URIs: ${DEBIAN_URI}
+Suites: trixie
+Components: main
+Enabled: yes
+Enabled: yes
+
+Types: deb
+URIs: ${SECURITY_URI}
+Suites: trixie-security
+Components: main
+EOF
+if scorpionos_audit_apt_sources "${APT_ETC}" "${DEBIAN_URI}" "${SECURITY_URI}" >/dev/null 2>&1; then
+    fail "duplicate Deb822 Enabled field accepted"
+fi
+
 printf 'APT source audit tests passed.\n'
