@@ -5,7 +5,7 @@
 - Owner: Project owner
 - Approver: Project owner
 - Created: 2026-12-30
-- Updated: 2026-12-30
+- Updated: 2026-12-31
 
 ## Purpose
 
@@ -30,16 +30,16 @@ Define the minimum evidence required before ScorpionOS advances from its Rust wo
 
 ## Approved product direction (2026-12-30)\n\nThe owner approved the Tails-inspired, privacy-first live OS direction recorded in [ADR 0005](../decisions/0005-tails-inspired-live-privacy-architecture.md). The primary product is an amnesic live system with Tor-first fail-closed networking, no automatic internal-drive access, optional encrypted persistence disabled by default, and a curated defensive cybersecurity toolkit. This is a direction decision, not implementation or test evidence.\n\n## Current verified baseline
 
-Commit: `42e3f119b1780725b7624a0013ff014694a06637`
+Commit: `59af47a0bd7c9bf84ab27914e04ce0f40c91f95b`
 
-GitHub Actions run: [Rust checks #25](https://github.com/sudo-love-me/ScorpionOS/actions/runs/52722350621)
+GitHub Actions runs: [Rust checks](https://github.com/sudo-love-me/ScorpionOS/actions/runs/52882498367) and [documentation/governance checks](https://github.com/sudo-love-me/ScorpionOS/actions/runs/52882498371)
 
 Observed result:
 - `cargo fmt --all -- --check`: passed.
 - `cargo clippy --workspace --all-targets -- -D warnings`: passed.
 - `cargo test --workspace --locked`: passed.
 
-This evidence applies only to the recorded commit and the checks listed above. It does not establish image-build, boot, hardware, encryption, installer, or security-control readiness.
+The documentation/governance workflow also passed Markdown-link and register validation, YAML parsing, and `bash -n` syntax validation of `scripts/build-live-image.sh`. These checks apply only to the recorded commit and their defined scope. They do not establish successful Debian image generation, UEFI boot, hardware compatibility, encryption, installer safety, or runtime security-control readiness.
 
 ## Open controls
 
