@@ -36,20 +36,13 @@ trap on_error ERR
 [[ "${ID:-}" == "debian" && "${VERSION_CODENAME:-}" == "trixie" ]] || fail "Only Debian 13 (Trixie) is permitted for this prototype."
 [[ "$(dpkg --print-architecture)" == "amd64" ]] || fail "Only amd64 is permitted for this prototype."
 
-# Snapshot timestamps are mandatory inputs: never fall back to moving mirrors.
-validate_snapshot_timestamp() {
-    local name="$1"
-    local value="$2"
-    local parsed
-    [[ "${value}" =~ ^[0-9]{8}T[0-9]{6}Z$ ]] || fail "${name} must use the exact UTC format YYYYMMDDTHHMMSSZ."
-    parsed="$(date -u -d "${value:0:8} ${value:9:2}:${value:11:2}:${value:13:2}" +%Y%m%dT%H%M%SZ 2>/dev/null)" || fail "${name} is not a valid calendar timestamp."
-    [[ "${parsed}" == "${value}" ]] || fail "${name} is not a valid UTC timestamp."
-    [[ "${value}" < "$(date -u +%Y%m%dT%H%M%SZ)" ]] || fail "${name} must be earlier than the current UTC time."
-}
+[[ -r "${SCRIPT_DIR}/lib/snapshot-inputs.sh" && ! -L "${SCRIPT_DIR}/lib/snapshot-inputs.sh" ]] || fail "Snapshot input validator is missing or unsafe."
+# shellcheck source=scripts/lib/snapshot-inputs.sh
+. "${SCRIPT_DIR}/lib/snapshot-inputs.sh"
 [[ -n "${DEBIAN_SNAPSHOT}" ]] || fail "Set SCORPIONOS_DEBIAN_SNAPSHOT to a verified immutable Debian snapshot timestamp."
 [[ -n "${SECURITY_SNAPSHOT}" ]] || fail "Set SCORPIONOS_SECURITY_SNAPSHOT to a verified immutable Debian Security snapshot timestamp."
-validate_snapshot_timestamp "SCORPIONOS_DEBIAN_SNAPSHOT" "${DEBIAN_SNAPSHOT}"
-validate_snapshot_timestamp "SCORPIONOS_SECURITY_SNAPSHOT" "${SECURITY_SNAPSHOT}"
+scorpionos_validate_snapshot_timestamp "${DEBIAN_SNAPSHOT}" || fail "SCORPIONOS_DEBIAN_SNAPSHOT must be a valid past UTC timestamp in YYYYMMDDTHHMMSSZ format."
+scorpionos_validate_snapshot_timestamp "${SECURITY_SNAPSHOT}" || fail "SCORPIONOS_SECURITY_SNAPSHOT must be a valid past UTC timestamp in YYYYMMDDTHHMMSSZ format."
 DEBIAN_SNAPSHOT_URL="https://snapshot.debian.org/archive/debian/${DEBIAN_SNAPSHOT}/"
 SECURITY_SNAPSHOT_URL="https://snapshot.debian.org/archive/debian-security/${SECURITY_SNAPSHOT}/"
 command -v lb >/dev/null 2>&1 || fail "live-build is missing. Install it from the configured Debian 13 main archive."
