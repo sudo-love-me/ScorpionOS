@@ -14,12 +14,12 @@ scorpionos_audit_apt_sources() {
     [[ "${security_uri}" == https://snapshot.debian.org/archive/debian-security/*/ ]] || return 1
 
     local unsafe_source
-    unsafe_source="$(find "${apt_etc}" \( -name sources.list -o -name '*.list' -o -name '*.sources' \) ! -type f -print -quit)"
+    unsafe_source="$(find "${apt_etc}" \\( -name sources.list -o -name '*.list' -o -name '*.sources' \\) ! -type f -print -quit)"
     [[ -z "${unsafe_source}" ]] || return 1
 
     local -a source_files=()
     mapfile -d '' -t source_files < <(
-        find "${apt_etc}" -type f \( -name sources.list -o -name '*.list' -o -name '*.sources' \) -print0 | LC_ALL=C sort -z
+        find "${apt_etc}" -type f \\( -name sources.list -o -name '*.list' -o -name '*.sources' \\) -print0 | LC_ALL=C sort -z
     )
     (( ${#source_files[@]} > 0 )) || return 1
 
@@ -46,14 +46,15 @@ scorpionos_audit_apt_sources() {
         function finish_deb822() {
             if (!stanza_seen) return
             if (types != "deb" || uri_count != 1 || suite_count != 1 ||
-                component_count != 1 || enabled == "no" || enabled == "false") {
+                component_count != 1 || enabled_count > 1 ||
+                (enabled_count == 1 && enabled != "yes")) {
                 invalid = 1
             } else {
                 accept_source(uri, suite, component)
             }
             stanza_seen = 0
             types = uri = suite = component = enabled = ""
-            uri_count = suite_count = component_count = 0
+            uri_count = suite_count = component_count = enabled_count = 0
         }
         BEGIN {
             invalid = 0
@@ -61,7 +62,7 @@ scorpionos_audit_apt_sources() {
         }
         FNR == 1 {
             finish_deb822()
-            is_deb822 = (FILENAME ~ /\.sources$/)
+            is_deb822 = (FILENAME ~ /\\.sources$/)
         }
         {
             line = $0
@@ -70,18 +71,13 @@ scorpionos_audit_apt_sources() {
 
             if (!is_deb822) {
                 if (line == "" || line ~ /^#/) next
-                if (line !~ /^deb[[:space:]]/) {
+                # Source options can override APT trust and validation behavior.
+                # This prototype deliberately permits no per-source options.
+                if (line !~ /^deb[[:space:]]+/ || line ~ /^deb[[:space:]]+\\[/) {
                     invalid = 1
                     next
                 }
                 sub(/^deb[[:space:]]+/, "", line)
-                if (substr(line, 1, 1) == "[") {
-                    if (line !~ /^\[[^]]+\][[:space:]]+/) {
-                        invalid = 1
-                        next
-                    }
-                    sub(/^\[[^]]+\][[:space:]]+/, "", line)
-                }
                 count = split(line, fields, /[[:space:]]+/)
                 if (count != 3) {
                     invalid = 1
@@ -97,7 +93,6 @@ scorpionos_audit_apt_sources() {
             }
             if (line ~ /^#/) next
             if (line ~ /^[[:space:]]/) {
-                # Reject continuations rather than silently ignoring multi-value fields.
                 invalid = 1
                 next
             }
@@ -125,16 +120,21 @@ scorpionos_audit_apt_sources() {
                 component_count = split(value, values, /[[:space:]]+/)
                 component = values[1]
             } else if (key == "enabled") {
+                enabled_count++
                 enabled = tolower(value)
+            } else {
+                # Reject unknown fields, including Trusted and options that could
+                # change signature, freshness, architecture, or package selection.
+                invalid = 1
             }
         }
         END {
             finish_deb822()
             if (invalid || total_count != 2 || debian_count != 1 || security_count != 1) {
-                print "APT source audit failed: expected exactly one Debian Trixie main source and one Debian Security Trixie-security main source." > "/dev/stderr"
+                print "APT source audit failed: expected exactly one Debian Trixie main source and one Debian Security Trixie-security main source with no per-source overrides." > "/dev/stderr"
                 exit 1
             }
-            print "APT source audit passed: exactly the two requested immutable Debian snapshot sources are active."
+            print "APT source audit passed: exactly the two requested immutable Debian snapshot sources are active with no per-source overrides."
         }
     ' "${source_files[@]}"
 }
