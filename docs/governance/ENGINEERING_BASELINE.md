@@ -28,7 +28,11 @@ Define the minimum evidence required before ScorpionOS advances from its Rust wo
 5. High-impact changes require a documented rollback or recovery procedure.
 6. The internal ThinkPad SSD must not be modified during development validation.
 
-## Approved product direction (2026-12-30)\n\nThe owner approved the Tails-inspired, privacy-first live OS direction recorded in [ADR 0005](../decisions/0005-tails-inspired-live-privacy-architecture.md). The primary product is an amnesic live system with Tor-first fail-closed networking, no automatic internal-drive access, optional encrypted persistence disabled by default, and a curated defensive cybersecurity toolkit. This is a direction decision, not implementation or test evidence.\n\n## Current verified baseline
+## Approved product direction (2026-12-30)
+
+The owner approved the Tails-inspired, privacy-first live OS direction recorded in [ADR 0005](../decisions/0005-tails-inspired-live-privacy-architecture.md). The primary product is an amnesic live system with Tor-first fail-closed networking, no automatic internal-drive access, optional encrypted persistence disabled by default, and a curated defensive cybersecurity toolkit. This is a direction decision, not implementation or test evidence.
+
+## Current verified baseline
 
 Commit: `59af47a0bd7c9bf84ab27914e04ce0f40c91f95b`
 
