@@ -101,6 +101,7 @@ run_logged "Generating Debian 13 amd64 live-build configuration." lb config \
     --architecture amd64 \
     --binary-image iso-hybrid \
     --archive-areas main \
+    --apt-secure true \
     --security true \
     --updates true \
     --firmware-binary false \
