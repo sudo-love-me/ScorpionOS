@@ -128,3 +128,10 @@ After `lb build` completes, the script audits the retained chroot APT source con
 **Verification status:** the input validator has automated positive and negative test cases and is run by the documentation CI workflow. The live-build mirror selection, actual snapshot availability, APT signature verification, retained `InRelease` metadata, and package resolution have not yet been exercised in the disposable Debian build VM. The snapshot timestamps must be selected and checked before that build. No reproducibility or successful-image-build claim is made until the build and second-build comparison are completed.
 
 APT's `Snapshot` source option is separately documented in the [Debian APT sources.list manual](https://manpages.debian.org/trixie/apt/sources.list.5.en.html); this implementation uses live-build's explicit mirror options rather than relying on that APT source-selection feature.
+
+
+## APT source audit hardening
+
+The retained-source audit now rejects per-source option blocks in legacy `.list` entries and rejects unrecognized Deb822 fields. This is intentional: source-level options and fields can alter trust, signature, freshness, architecture, or package-selection behavior. The prototype accepts only the exact source identity fields required to identify the two snapshot repositories, plus an optional single `Enabled: yes` field. Disabled sources, duplicate fields, malformed enabled values, and unknown fields fail closed. Regression tests cover `trusted=yes`, unknown Deb822 trust fields, invalid `Enabled` values, and duplicate `Enabled` fields.
+
+This remains a post-build configuration audit. It does not prevent an unsafe source from being used before the audit executes, and it does not replace verification of the APT configuration and signed metadata during the disposable-VM build.
