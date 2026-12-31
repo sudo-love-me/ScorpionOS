@@ -137,6 +137,23 @@ if scorpionos_audit_apt_sources "${APT_ETC}" "${DEBIAN_URI}" "${SECURITY_URI}" >
     fail "duplicate Deb822 Enabled field accepted"
 fi
 
+# An empty first Types field must not let a duplicate field bypass validation.
+cat > "${APT_ETC}/sources.list.d/debian.sources" <<EOF
+Types:
+Types: deb
+URIs: ${DEBIAN_URI}
+Suites: trixie
+Components: main
+
+Types: deb
+URIs: ${SECURITY_URI}
+Suites: trixie-security
+Components: main
+EOF
+if scorpionos_audit_apt_sources "${APT_ETC}" "${DEBIAN_URI}" "${SECURITY_URI}" >/dev/null 2>&1; then
+    fail "duplicate Deb822 Types field with an empty first value accepted"
+fi
+
 # Reject a symlinked sources.list.d directory.
 rm -f -- "${APT_ETC}/sources.list"
 rm -rf -- "${APT_ETC}/sources.list.d"
