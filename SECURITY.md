@@ -14,8 +14,8 @@ Reports may include privilege-boundary failures, unsafe handling of untrusted
 input, update or build integrity issues, application isolation failures, and
 vulnerabilities in ScorpionOS-maintained code.
 
-Upstream Fedora, Linux, KDE, and third-party issues should also be reported
-through their respective security processes.
+Upstream Debian, Linux kernel, KDE, and third-party issues should also be
+reported through their respective security processes.
 
 ## Response
 
