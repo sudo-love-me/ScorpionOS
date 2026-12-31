@@ -67,7 +67,7 @@ iso_files=("${BUILD_DIR}"/*.iso)
 log "Build completed. Candidate ISO files:"
 for iso_file in "${iso_files[@]}"; do
     [[ -f "${iso_file}" && ! -L "${iso_file}" ]] || fail "Refusing an unexpected ISO artifact path: ${iso_file}"
-    printf '[scorpionos-live-build] %s (%s bytes)\\n' "${iso_file}" "$(stat --format='%s' -- "${iso_file}")"
+    printf '[scorpionos-live-build] %s (%s bytes)\n' "${iso_file}" "$(stat --format='%s' -- "${iso_file}")"
 done
 
 log "SHA-256 checksums:"
