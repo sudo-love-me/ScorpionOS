@@ -153,7 +153,7 @@ done
 sha256sum -- "${debian_inrelease[@]}" "${security_inrelease[@]}" > "${RELEASE_HASHES}"
 chmod 0600 -- "${RELEASE_HASHES}"
 cat "${RELEASE_HASHES}" | tee -a "${BUILD_LOG}"
-printf 'release_metadata_sha256_file=%s\\n' "${RELEASE_HASHES}" >> "${BUILD_METADATA}"
+printf 'release_metadata_sha256_file=%s\n' "${RELEASE_HASHES}" >> "${BUILD_METADATA}"
 
 readonly PACKAGE_MANIFEST="${BUILD_DIR}/binary/live/filesystem.packages"
 [[ -s "${PACKAGE_MANIFEST}" && -f "${PACKAGE_MANIFEST}" && ! -L "${PACKAGE_MANIFEST}" ]] || fail "live-build completed without the expected non-empty package manifest: ${PACKAGE_MANIFEST}"
