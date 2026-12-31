@@ -44,16 +44,16 @@ Then run:
 sudo bash scripts/build-live-image.sh
 ```
 
-The script refuses non-root execution, non-Debian/Trixie systems, non-amd64 guests, missing `live-build`, output paths outside its dedicated `/var/tmp/scorpionos-live-build*` namespace, symbolic-link build directories, and non-empty build directories. The default output directory is `/var/tmp/scorpionos-live-build`. To run a separate build, set `SCORPIONOS_BUILD_DIR` to a new named sibling such as `/var/tmp/scorpionos-live-build-second`. The script does not automatically clean or delete an existing build directory.
+The script refuses non-root execution, non-Debian/Trixie systems, non-amd64 guests, missing required tools, a dirty Git checkout, output paths outside its dedicated `/var/tmp/scorpionos-live-build*` namespace, symbolic-link build directories, and non-empty build directories. It requires a clean checkout so the recorded commit identifies the exact source state. The default output directory is `/var/tmp/scorpionos-live-build`. To run a separate build, set `SCORPIONOS_BUILD_DIR` to a new named sibling such as `/var/tmp/scorpionos-live-build-second`. The script does not automatically clean or delete an existing build directory.
 
-The script runs `lb config` once in a fresh build directory with explicit Debian 13, amd64, live-system, ISO-hybrid, `main`-only, signed APT metadata, no installer, no firmware, no recommended packages, and no system-wide live-build defaults. It then runs `lb build`. The package list is maintained in `config/package-lists/scorpionos-base.list.chroot`.
+The script runs `lb config` once in a fresh build directory with explicit Debian 13, amd64, live-system, ISO-hybrid, `main`-only, no installer, no firmware, no recommended packages, and no system-wide live-build defaults. Debian APT signature verification must remain enabled; do not add unauthenticated or third-party sources. It then runs `lb build` under a bounded timeout (four hours by default; configurable with `SCORPIONOS_BUILD_TIMEOUT_SECONDS`, with a hard maximum of 86,400 seconds). The package list is maintained in `config/package-lists/scorpionos-base.list.chroot`.
 
-`lb build` downloads packages from the guest's configured Debian repositories and writes generated files only inside the dedicated guest build directory. Review the effective APT source configuration before running it.
+`lb build` downloads packages from the guest's configured Debian repositories and writes generated files only inside the dedicated guest build directory. Review the effective APT source configuration before running it and ensure it contains only trusted official Debian Trixie sources with the `main` component and no embedded credentials. The script records the source commit, build start/completion timestamps, Debian release, architecture, live-build package version, and timeout in `build-metadata.txt`. Command output is retained in `build.log`; both files are restricted to root access by the build directory/file permissions.
 
 ## Artifact checks
 
 1. Record the exact Git commit, Debian guest image/version, `live-build` version, package source configuration, command output, exit code, and build date/time.
-2. Record the generated ISO filename, byte size, and SHA-256 checksum.
+2. Confirm the non-empty generated package manifest at `binary/live/filesystem.packages` (copied to `package-manifest.txt` by the script). Record the generated ISO filename, byte size, and SHA-256 checksum.
 3. Inspect the generated package manifest and confirm only the intended package sources and package set were used.
 4. Do not label the image reproducible based on one build. Perform a second clean build in a newly created disposable build directory/guest and compare artifact hashes and documented differences.
 5. Retain build logs and manifests as evidence, excluding credentials and personal data.
