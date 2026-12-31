@@ -149,6 +149,7 @@ fi
 rm -- "${APT_ETC}/sources.list.d/ignored.conf"
 
 # Reject unsafe top-level sources.list objects.
+rm -f -- "${APT_ETC}/sources.list"
 rm -rf -- "${APT_ETC}/sources.list.d"
 mkdir -- "${APT_ETC}/sources.list.d"
 printf 'deb ${DEBIAN_URI} trixie main\ndeb ${SECURITY_URI} trixie-security main\n' > "${TEST_ROOT}/valid-sources.list"
