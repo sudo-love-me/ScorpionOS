@@ -22,7 +22,7 @@ For the current 16 GiB-RAM ThinkPad with 111 GB free on its 237 GB internal volu
 ## Build prerequisites
 
 - Debian 13 (Trixie) amd64 guest.
-- `live-build`, `ca-certificates`, `git`, `bash`, `coreutils`, `findutils`, and `dpkg` installed from Debian's `main` archive.
+- `live-build`, `ca-certificates`, `git`, `bash`, `coreutils` (including `timeout` and `stat`), `findutils`, `util-linux` (for `runuser` when the checkout is not root-owned), and `dpkg` installed from Debian's `main` archive.
 - Network access to configured Debian package mirrors.
 - 6 GiB guest RAM for the planned allocation and sufficient free virtual-disk capacity for package caches and generated artifacts.
 - A clean checkout of the ScorpionOS prototype branch.
@@ -44,7 +44,7 @@ Then run:
 sudo bash scripts/build-live-image.sh
 ```
 
-The script refuses non-root execution, non-Debian/Trixie systems, non-amd64 guests, missing required tools, a dirty Git checkout, output paths outside its dedicated `/var/tmp/scorpionos-live-build*` namespace, symbolic-link build directories, and non-empty build directories. It requires a clean checkout so the recorded commit identifies the exact source state. The default output directory is `/var/tmp/scorpionos-live-build`. To run a separate build, set `SCORPIONOS_BUILD_DIR` to a new named sibling such as `/var/tmp/scorpionos-live-build-second`. The script does not automatically clean or delete an existing build directory.
+The script refuses non-root execution, non-Debian/Trixie systems, non-amd64 guests, missing required tools, a dirty Git checkout, output paths outside its dedicated `/var/tmp/scorpionos-live-build*` namespace, symbolic-link build directories, and non-empty build directories. It requires a clean checkout so the recorded commit identifies the exact source state. When the checkout is owned by a non-root user, it runs Git metadata inspection as that owner via `runuser`; it does not weaken Git's dubious-ownership protection or mark the repository safe for root. The default output directory is `/var/tmp/scorpionos-live-build`. To run a separate build, set `SCORPIONOS_BUILD_DIR` to a new named sibling such as `/var/tmp/scorpionos-live-build-second`. The script does not automatically clean or delete an existing build directory.
 
 The script runs `lb config` once in a fresh build directory with explicit Debian 13, amd64, live-system, ISO-hybrid, `main`-only, no installer, no firmware, no recommended packages, and no system-wide live-build defaults. Debian APT signature verification must remain enabled; do not add unauthenticated or third-party sources. It then runs `lb build` under a bounded timeout (four hours by default; configurable with `SCORPIONOS_BUILD_TIMEOUT_SECONDS`, with a hard maximum of 86,400 seconds). The package list is maintained in `config/package-lists/scorpionos-base.list.chroot`.
 
