@@ -9,7 +9,7 @@ to upstream code, firmware, fonts, icons, wallpapers, or other assets.
 | Component / source | Role | License handling |
 | --- | --- | --- |
 | Linux kernel | Operating-system kernel | Preserve upstream GPL-2.0-only licensing and notices, as applicable |
-| Fedora packages | Base distribution | Preserve each package's upstream license and notices |
+| Debian packages | Base distribution | Preserve each package's upstream license and notices |
 | KDE Plasma | Desktop environment | Preserve per-project and per-component licenses |
 | Rust toolchain | Build tools and language runtime | Preserve upstream licenses |
 | Rust crates added later | ScorpionOS libraries | Review each crate's license and transitive dependencies before adoption |
