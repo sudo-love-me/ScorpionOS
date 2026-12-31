@@ -99,4 +99,4 @@ TCG is software emulation and may be slow. A successful boot requires observable
 
 ## Current verification status
 
-Configuration and procedure are repository artifacts only. The build, ISO generation, checksum, second-build comparison, and QEMU/OVMF boot test remain **not run** until a suitable disposable Debian VM is provisioned and its prerequisites are verified.
+The current guarded script has not yet been run to produce an evidence-linked artifact. A prior ISO exists at `/var/tmp/scorpionos-live-build-retry1/live-image-amd64.hybrid.iso`, from local checkout commit `e78007e84637c28d2f6fe3dc5aa61d7cab96c62d` (339,738,624 bytes; SHA-256 `c5aafaecd2b6cd749b04d78ea83f2f3a9f8aefb339fef8f47460e8b585bf6653`). `file` identified an ISO 9660 image and `xorriso` found BIOS and UEFI El Torito entries, but QEMU/OVMF attempts stalled at graphical-mode screens and did not demonstrate a successful live boot. That earlier artifact does not verify the current guarded script, its package-version inventory, or its provenance. A second build comparison and a conclusive QEMU/OVMF test remain outstanding.
