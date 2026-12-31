@@ -31,6 +31,7 @@ jobs:
           set -euo pipefail
           bash -n scripts/build-live-image.sh
           bash scripts/ci/test_snapshot_inputs.sh
+          bash scripts/ci/test_build_config.sh
       - name: Validate available GitHub workflow and issue-form YAML syntax
         shell: bash
         run: |
