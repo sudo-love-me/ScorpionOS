@@ -47,12 +47,12 @@ The documentation/governance workflow also passed Markdown-link and register val
 
 ## Open controls
 
-- Add dependency vulnerability and license policy enforcement.
-- Enable and verify GitHub secret scanning and push protection where available.
-- Configure Dependabot for Cargo and GitHub Actions.
-- Configure protected-branch rules requiring successful checks and human approval.
+- Review the proposed Cargo dependency-policy gate in PR #2; it is not yet an accepted control on the default branch.
+- Verify GitHub secret scanning and push protection; the available repository read interface did not expose these settings.
+- Confirm that the Dependabot configuration in the development branch is present and active on the default branch.
+- Complete branch protection: the active `main` ruleset currently requires zero approvals and no CI status checks; PR #11's base branch is not protected. Define an owner-safe review/bypass policy before changing enforcement.
 - Establish a reproducible local build environment and capture its exact tool versions.
-- Establish image-build, VM-boot, and hardware test procedures before producing or installing an image.
+- Run the build, second-build comparison, and QEMU/OVMF verification in a disposable VM before considering the builder proposal accepted.
 
 ## Change control
 
