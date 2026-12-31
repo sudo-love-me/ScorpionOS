@@ -70,4 +70,16 @@ if scorpionos_validate_build_config_layout "${SOURCE}"; then
 fi
 rmdir -- "${SOURCE}/auto"
 
+# A failed filesystem traversal must not be interpreted as an empty safe tree.
+find() {
+    return 1
+}
+if scorpionos_validate_build_config_tree "${SOURCE}"; then
+    fail "configuration tree accepted after find traversal failure"
+fi
+if scorpionos_validate_build_config_layout "${SOURCE}"; then
+    fail "configuration layout accepted after find traversal failure"
+fi
+unset -f find
+
 printf 'Build configuration integrity tests passed.\n'
