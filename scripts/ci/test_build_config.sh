@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+# shellcheck source=../lib/build-config.sh
+. "${SCRIPT_DIR}/../lib/build-config.sh"
+
+TEST_ROOT="$(mktemp -d)"
+trap 'rm -rf -- "${TEST_ROOT}"' EXIT
+SOURCE="${TEST_ROOT}/source"
+COPY="${TEST_ROOT}/copy"
+MANIFEST="${TEST_ROOT}/manifest.sha256"
+
+fail() {
+    printf 'Build configuration test failed: %s\n' "$*" >&2
+    exit 1
+}
+
+mkdir -m 0700 -- "${SOURCE}"
+mkdir -m 0700 -- "${SOURCE}/package-lists"
+printf 'curl\nca-certificates\n' > "${SOURCE}/package-lists/base.list.chroot"
+chmod 0600 -- "${SOURCE}/package-lists/base.list.chroot"
+
+scorpionos_validate_build_config_tree "${SOURCE}" || fail "safe configuration tree rejected"
+scorpionos_write_build_config_manifest "${SOURCE}" "${MANIFEST}" || fail "manifest creation failed"
+cp -a -- "${SOURCE}" "${COPY}"
+scorpionos_verify_build_config_manifest "${COPY}" "${MANIFEST}" || fail "unchanged copy did not match manifest"
+
+printf 'modified\n' >> "${COPY}/package-lists/base.list.chroot"
+if scorpionos_verify_build_config_manifest "${COPY}" "${MANIFEST}"; then
+    fail "modified copied file matched original manifest"
+fi
+rm -rf -- "${COPY}"
+cp -a -- "${SOURCE}" "${COPY}"
+
+ln -s -- base.list.chroot "${SOURCE}/package-lists/link"
+if scorpionos_validate_build_config_tree "${SOURCE}"; then
+    fail "symbolic link was accepted"
+fi
+rm -- "${SOURCE}/package-lists/link"
+
+mkfifo -- "${SOURCE}/package-lists/special"
+if scorpionos_validate_build_config_tree "${SOURCE}"; then
+    fail "special file was accepted"
+fi
+rm -- "${SOURCE}/package-lists/special"
+
+chmod 0770 -- "${SOURCE}/package-lists"
+if scorpionos_validate_build_config_tree "${SOURCE}"; then
+    fail "group/world-writable directory was accepted"
+fi
+chmod 0700 -- "${SOURCE}/package-lists"
+
+chmod 0660 -- "${SOURCE}/package-lists/base.list.chroot"
+if scorpionos_validate_build_config_tree "${SOURCE}"; then
+    fail "group/world-writable file was accepted"
+fi
+chmod 0600 -- "${SOURCE}/package-lists/base.list.chroot"
+
+printf 'Build configuration integrity tests passed.\n'
