@@ -27,13 +27,17 @@ scorpionos_audit_apt_sources() {
         source_files+=("${sources_list}")
     fi
     if [[ -d "${sources_dir}" ]]; then
-        # Reject symlinks, directories, sockets, FIFOs, and other special objects.
-        [[ -z "$(find "${sources_dir}" -mindepth 1 -maxdepth 1 ! -type f -print -quit)" ]] || return 1
-        # Only .list and .sources files are permitted in this prototype.
-        [[ -z "$(find "${sources_dir}" -mindepth 1 -maxdepth 1 -type f ! -name '*.list' ! -name '*.sources' -print -quit)" ]] || return 1;
+        # Check find's status separately; an empty result must not hide traversal errors.
+        local unexpected_entry
+        unexpected_entry="$(find "${sources_dir}" -mindepth 1 -maxdepth 1 ! -type f -print -quit)" || return 1
+        [[ -z "${unexpected_entry}" ]] || return 1
+
+        unexpected_entry="$(find "${sources_dir}" -mindepth 1 -maxdepth 1 -type f ! -name '*.list' ! -name '*.sources' -print -quit)" || return 1
+        [[ -z "${unexpected_entry}" ]] || return 1
+
         while IFS= read -r -d '' source_file; do
             source_files+=("${source_file}")
-        done < <(find "${sources_dir}" -mindepth 1 -maxdepth 1 -type f \( -name '*.list' -o -name '*.sources' \) -print0)
+        done < <(find "${sources_dir}" -mindepth 1 -maxdepth 1 -type f \\( -name '*.list' -o -name '*.sources' \\) -print0)
     fi
     (( ${#source_files[@]} > 0 )) || return 1
 
