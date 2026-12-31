@@ -14,12 +14,12 @@ scorpionos_audit_apt_sources() {
     [[ "${security_uri}" == https://snapshot.debian.org/archive/debian-security/*/ ]] || return 1
 
     local unsafe_source
-    unsafe_source="$(find "${apt_etc}" \\( -name sources.list -o -name '*.list' -o -name '*.sources' \\) ! -type f -print -quit)"
+    unsafe_source="$(find "${apt_etc}" \( -name sources.list -o -name '*.list' -o -name '*.sources' \) ! -type f -print -quit)"
     [[ -z "${unsafe_source}" ]] || return 1
 
     local -a source_files=()
     mapfile -d '' -t source_files < <(
-        find "${apt_etc}" -type f \\( -name sources.list -o -name '*.list' -o -name '*.sources' \\) -print0 | LC_ALL=C sort -z
+        find "${apt_etc}" -type f \( -name sources.list -o -name '*.list' -o -name '*.sources' \) -print0 | LC_ALL=C sort -z
     )
     (( ${#source_files[@]} > 0 )) || return 1
 
@@ -62,7 +62,7 @@ scorpionos_audit_apt_sources() {
         }
         FNR == 1 {
             finish_deb822()
-            is_deb822 = (FILENAME ~ /\\.sources$/)
+            is_deb822 = (FILENAME ~ /\.sources$/)
         }
         {
             line = $0
