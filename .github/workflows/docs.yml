@@ -3,9 +3,9 @@ name: Documentation and governance checks
 on:
   push:
     branches: ["main"]
-    paths: ["**/*.md", "**/*.csv", ".github/workflows/**", "scripts/ci/**"]
+    paths: ["**/*.md", "**/*.csv", ".github/ISSUE_TEMPLATE/**", ".github/workflows/**", "scripts/**"]
   pull_request:
-    paths: ["**/*.md", "**/*.csv", ".github/workflows/**", "scripts/ci/**"]
+    paths: ["**/*.md", "**/*.csv", ".github/ISSUE_TEMPLATE/**", ".github/workflows/**", "scripts/**"]
   workflow_dispatch:
 
 permissions:
@@ -17,20 +17,43 @@ concurrency:
 
 jobs:
   documentation:
-    name: Validate documentation, CSV registers, and workflow YAML
+    name: Validate documentation, YAML, registers, and build-script syntax
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Check out source
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - name: Validate CSV structure and local Markdown links
+      - name: Validate Markdown links and governance registers
         run: python3 scripts/ci/validate_docs.py
-      - name: Validate GitHub workflow YAML syntax
+      - name: Validate Debian live-build script syntax and regression tests when present
+        shell: bash
         run: |
-          set -euo pipefail
-          mapfile -t yaml_files < <(find .github/workflows -type f \( -name '*.yml' -o -name '*.yaml' \) -print | sort)
+          set -Eeuo pipefail
+          if [[ -f scripts/build-live-image.sh ]]; then
+            bash -n scripts/build-live-image.sh
+          fi
+          for test_script in \
+            scripts/ci/test_snapshot_inputs.sh \
+            scripts/ci/test_build_config.sh \
+            scripts/ci/test_apt_source_audit.sh; do
+            if [[ -f "${test_script}" ]]; then
+              bash "${test_script}"
+            fi
+          done
+      - name: Validate available GitHub workflow and issue-form YAML syntax
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          yaml_dirs=(.github/workflows)
+          if [[ -d .github/ISSUE_TEMPLATE ]]; then
+            yaml_dirs+=(.github/ISSUE_TEMPLATE)
+          fi
+          yaml_list="$(mktemp)"
+          trap 'rm -f -- "${yaml_list}"' EXIT
+          find "${yaml_dirs[@]}" -type f \( -name '*.yml' -o -name '*.yaml' \) -print | LC_ALL=C sort > "${yaml_list}"
+          mapfile -t yaml_files < "${yaml_list}"
           if [[ "${#yaml_files[@]}" -eq 0 ]]; then
-            echo "No GitHub workflow YAML files found; refusing a vacuous pass."
+            echo "No GitHub YAML files found; refusing a vacuous pass."
             exit 1
           fi
           ruby -e 'require "yaml"; ARGV.each { |path| YAML.parse_file(path); puts "Valid YAML syntax: #{path}" }' "${yaml_files[@]}"
