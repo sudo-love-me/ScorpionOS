@@ -82,4 +82,38 @@ if scorpionos_validate_build_config_layout "${SOURCE}"; then
 fi
 unset -f find
 
+# Inject a find failure in the manifest pipeline after layout validation.
+# The first five find calls belong to tree/layout validation; call six hashes.
+find_calls=0
+find() {
+    find_calls=$((find_calls + 1))
+    if [[ "${find_calls}" -ge 6 ]]; then
+        return 1
+    fi
+    command find "$@"
+}
+FAILED_MANIFEST="${TEST_ROOT}/failed-manifest.sha256"
+if scorpionos_write_build_config_manifest "${SOURCE}" "${FAILED_MANIFEST}"; then
+    fail "manifest writer accepted a failed find pipeline"
+fi
+[[ ! -e "${FAILED_MANIFEST}" && ! -L "${FAILED_MANIFEST}" ]] || fail "failed manifest pipeline left a published manifest"
+unset -f find
+
+# Verification must also reject a failed hash pipeline and clean its temporary file.
+find_calls=0
+find() {
+    find_calls=$((find_calls + 1))
+    if [[ "${find_calls}" -ge 6 ]]; then
+        return 1
+    fi
+    command find "$@"
+}
+if scorpionos_verify_build_config_manifest "${COPY}" "${MANIFEST}"; then
+    fail "manifest verifier accepted a failed find pipeline"
+fi
+unset -f find
+for temporary_file in "${MANIFEST}".verify.*; do
+    [[ ! -e "${temporary_file}" ]] || fail "manifest verification left a temporary file"
+done
+
 printf 'Build configuration integrity tests passed.\n'
