@@ -60,9 +60,16 @@ lb config \
 log "Building the prototype ISO. This step requires network access to Debian package mirrors."
 lb build
 
+shopt -s nullglob
+iso_files=("${BUILD_DIR}"/*.iso)
+(( ${#iso_files[@]} > 0 )) || fail "live-build returned success but produced no ISO artifact."
+
 log "Build completed. Candidate ISO files:"
-find "${BUILD_DIR}" -maxdepth 1 -type f -name '*.iso' -printf '%p (%s bytes)\n'
+for iso_file in "${iso_files[@]}"; do
+    [[ -f "${iso_file}" && ! -L "${iso_file}" ]] || fail "Refusing an unexpected ISO artifact path: ${iso_file}"
+    printf '[scorpionos-live-build] %s (%s bytes)\\n' "${iso_file}" "$(stat --format='%s' -- "${iso_file}")"
+done
 
 log "SHA-256 checksums:"
-find "${BUILD_DIR}" -maxdepth 1 -type f -name '*.iso' -print0 | sort -z | xargs -0 -r sha256sum
+sha256sum -- "${iso_files[@]}"
 log "Build output remains inside the dedicated build directory. No host block device or USB is accessed."
