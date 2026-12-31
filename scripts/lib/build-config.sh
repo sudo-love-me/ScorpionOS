@@ -55,6 +55,22 @@ scorpionos_validate_build_config_layout() {
     [[ -n "${unexpected_entry}" ]]
 }
 
+# Write a complete manifest to an exclusive temporary file. pipefail ensures
+# find, sort, and sha256sum/xargs failures cannot be hidden by a later stage.
+scorpionos_generate_build_config_manifest_file() {
+    if [[ "$#" -ne 2 ]]; then
+        return 1
+    fi
+
+    local config_dir="$1"
+    local output_file="$2"
+    (
+        set -o pipefail
+        cd -- "${config_dir}" || exit 1
+        find . -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum
+    ) > "${output_file}"
+}
+
 scorpionos_write_build_config_manifest() {
     if [[ "$#" -ne 2 ]]; then
         return 1
@@ -62,14 +78,24 @@ scorpionos_write_build_config_manifest() {
 
     local config_dir="$1"
     local manifest="$2"
+    local temporary_manifest
     scorpionos_validate_build_config_layout "${config_dir}" || return 1
     [[ ! -e "${manifest}" && ! -L "${manifest}" ]] || return 1
 
-    (
-        cd -- "${config_dir}" || exit 1
-        find . -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum
-    ) > "${manifest}"
-    [[ -s "${manifest}" ]]
+    temporary_manifest="$(mktemp -- "${manifest}.tmp.XXXXXXXX")" || return 1
+    if ! scorpionos_generate_build_config_manifest_file "${config_dir}" "${temporary_manifest}" ||
+       [[ ! -s "${temporary_manifest}" ]]; then
+        rm -f -- "${temporary_manifest}"
+        return 1
+    fi
+
+    # A hard link publishes the complete file atomically and refuses to replace
+    # a destination created concurrently after the initial absence check.
+    if ! ln -- "${temporary_manifest}" "${manifest}"; then
+        rm -f -- "${temporary_manifest}"
+        return 1
+    fi
+    rm -- "${temporary_manifest}"
 }
 
 scorpionos_verify_build_config_manifest() {
@@ -79,11 +105,18 @@ scorpionos_verify_build_config_manifest() {
 
     local config_dir="$1"
     local manifest="$2"
+    local temporary_manifest
     scorpionos_validate_build_config_layout "${config_dir}" || return 1
     [[ -f "${manifest}" && ! -L "${manifest}" && -s "${manifest}" ]] || return 1
 
-    cmp -s -- "${manifest}" <(
-        cd -- "${config_dir}" || exit 1
-        find . -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum
-    )
+    temporary_manifest="$(mktemp -- "${manifest}.verify.XXXXXXXX")" || return 1
+    if ! scorpionos_generate_build_config_manifest_file "${config_dir}" "${temporary_manifest}"; then
+        rm -f -- "${temporary_manifest}"
+        return 1
+    fi
+    if ! cmp -s -- "${manifest}" "${temporary_manifest}"; then
+        rm -f -- "${temporary_manifest}"
+        return 1
+    fi
+    rm -- "${temporary_manifest}"
 }
