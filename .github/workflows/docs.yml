@@ -32,6 +32,7 @@ jobs:
           bash -n scripts/build-live-image.sh
           bash scripts/ci/test_snapshot_inputs.sh
           bash scripts/ci/test_build_config.sh
+          bash scripts/ci/test_apt_source_audit.sh
       - name: Validate available GitHub workflow and issue-form YAML syntax
         shell: bash
         run: |
