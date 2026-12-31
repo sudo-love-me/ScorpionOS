@@ -148,4 +148,32 @@ if scorpionos_audit_apt_sources "${APT_ETC}" "${DEBIAN_URI}" "${SECURITY_URI}" >
 fi
 rm -- "${APT_ETC}/sources.list.d/ignored.conf"
 
+# Reject unsafe top-level sources.list objects.
+rm -rf -- "${APT_ETC}/sources.list.d"
+mkdir -- "${APT_ETC}/sources.list.d"
+printf 'deb ${DEBIAN_URI} trixie main\ndeb ${SECURITY_URI} trixie-security main\n' > "${TEST_ROOT}/valid-sources.list"
+ln -s -- "${TEST_ROOT}/valid-sources.list" "${APT_ETC}/sources.list"
+if scorpionos_audit_apt_sources "${APT_ETC}" "${DEBIAN_URI}" "${SECURITY_URI}" >/dev/null 2>&1; then
+    fail "symlinked top-level sources.list accepted"
+fi
+rm -- "${APT_ETC}/sources.list"
+mkdir -- "${APT_ETC}/sources.list"
+if scorpionos_audit_apt_sources "${APT_ETC}" "${DEBIAN_URI}" "${SECURITY_URI}" >/dev/null 2>&1; then
+    fail "directory used as top-level sources.list accepted"
+fi
+rmdir -- "${APT_ETC}/sources.list"
+mkfifo -- "${APT_ETC}/sources.list"
+if scorpionos_audit_apt_sources "${APT_ETC}" "${DEBIAN_URI}" "${SECURITY_URI}" >/dev/null 2>&1; then
+    fail "FIFO used as top-level sources.list accepted"
+fi
+rm -- "${APT_ETC}/sources.list"
+mv -- "${TEST_ROOT}/valid-sources.list" "${APT_ETC}/sources.list"
+
+# Reject special objects directly inside sources.list.d.
+mkfifo -- "${APT_ETC}/sources.list.d/unsafe.list"
+if scorpionos_audit_apt_sources "${APT_ETC}" "${DEBIAN_URI}" "${SECURITY_URI}" >/dev/null 2>&1; then
+    fail "FIFO APT source entry accepted"
+fi
+rm -- "${APT_ETC}/sources.list.d/unsafe.list"
+
 printf 'APT source audit tests passed.\n'
