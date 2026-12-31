@@ -36,6 +36,7 @@ trap on_error ERR
 command -v lb >/dev/null 2>&1 || fail "live-build is missing. Install it from the configured Debian 13 main archive."
 command -v timeout >/dev/null 2>&1 || fail "GNU timeout is required to bound the build duration."
 command -v git >/dev/null 2>&1 || fail "git is required to record the exact source commit."
+command -v stat >/dev/null 2>&1 || fail "stat is required to inspect repository ownership."
 command -v dpkg-query >/dev/null 2>&1 || fail "dpkg-query is required to record the live-build version."
 [[ -d "${CONFIG_SOURCE}" ]] || fail "Repository config directory is missing: ${CONFIG_SOURCE}"
 [[ "${BUILD_DIR}" =~ ^/var/tmp/scorpionos-live-build([.-][A-Za-z0-9._-]+)?$ ]] || fail "Build directory must be /var/tmp/scorpionos-live-build or a named sibling below /var/tmp."
@@ -43,8 +44,16 @@ command -v dpkg-query >/dev/null 2>&1 || fail "dpkg-query is required to record 
 [[ "${BUILD_TIMEOUT_SECONDS}" =~ ^[1-9][0-9]{0,4}$ ]] || fail "SCORPIONOS_BUILD_TIMEOUT_SECONDS must be an integer from 1 to 86400."
 (( BUILD_TIMEOUT_SECONDS <= 86400 )) || fail "Build timeout must not exceed 86400 seconds."
 
-SOURCE_COMMIT="$(git -C "${REPO_ROOT}" rev-parse --verify HEAD)" || fail "Cannot determine the source commit."
-[[ -n "$(git -C "${REPO_ROOT}" status --porcelain --untracked-files=all)" ]] && fail "Source checkout is not clean; commit or remove local changes before building."
+REPO_OWNER_UID="$(stat --format='%u' -- "${REPO_ROOT}")" || fail "Cannot determine source checkout ownership."
+if [[ "${REPO_OWNER_UID}" -eq 0 ]]; then
+    GIT_COMMAND=(git -C "${REPO_ROOT}")
+else
+    command -v runuser >/dev/null 2>&1 || fail "runuser is required to inspect a non-root-owned checkout without running Git as root."
+    GIT_COMMAND=(runuser --user "${REPO_OWNER_UID}" -- git -C "${REPO_ROOT}")
+fi
+SOURCE_COMMIT="$("${GIT_COMMAND[@]}" rev-parse --verify HEAD)" || fail "Cannot determine the source commit."
+SOURCE_STATUS="$("${GIT_COMMAND[@]}" status --porcelain --untracked-files=all)" || fail "Cannot inspect source checkout status."
+[[ -z "${SOURCE_STATUS}" ]] || fail "Source checkout is not clean; commit or remove local changes before building."
 
 if [[ -e "${BUILD_DIR}" ]]; then
     [[ -d "${BUILD_DIR}" ]] || fail "Build path exists and is not a directory: ${BUILD_DIR}"
