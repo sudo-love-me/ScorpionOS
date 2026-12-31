@@ -147,6 +147,12 @@ run_logged "Generating Debian 13 amd64 live-build configuration." lb config \
 log "Building the prototype ISO with a ${BUILD_TIMEOUT_SECONDS}-second timeout."
 run_logged "live-build output:" timeout --signal=TERM --kill-after=60s "${BUILD_TIMEOUT_SECONDS}s" lb build
 
+# Audit the effective APT source configuration retained in the built chroot.
+[[ -r "${SCRIPT_DIR}/lib/apt-source-audit.sh" && ! -L "${SCRIPT_DIR}/lib/apt-source-audit.sh" ]] || fail "APT source audit helper is missing or unsafe."
+# shellcheck source=scripts/lib/apt-source-audit.sh
+. "${SCRIPT_DIR}/lib/apt-source-audit.sh"
+scorpionos_audit_apt_sources "${BUILD_DIR}/chroot/etc/apt" "${DEBIAN_SNAPSHOT_URL}" "${SECURITY_SNAPSHOT_URL}" | tee -a "${BUILD_LOG}" || fail "Effective chroot APT sources do not match the two requested immutable Debian snapshots."
+
 # Preserve the signed repository metadata that APT used for this build.
 shopt -s nullglob
 readonly APT_LIST_DIR="${BUILD_DIR}/chroot/var/lib/apt/lists"
