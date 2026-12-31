@@ -122,4 +122,30 @@ if scorpionos_audit_apt_sources "${APT_ETC}" "${DEBIAN_URI}" "${SECURITY_URI}" >
     fail "duplicate Deb822 Enabled field accepted"
 fi
 
+# Reject a symlinked sources.list.d directory.
+rm -f -- "${APT_ETC}/sources.list"
+rm -rf -- "${APT_ETC}/sources.list.d"
+ln -s -- "${TEST_ROOT}" "${APT_ETC}/sources.list.d"
+if scorpionos_audit_apt_sources "${APT_ETC}" "${DEBIAN_URI}" "${SECURITY_URI}" >/dev/null 2>&1; then
+    fail "symlinked sources.list.d directory accepted"
+fi
+
+# Reject nested directories and unrecognized files in sources.list.d.
+rm -- "${APT_ETC}/sources.list.d"
+mkdir -- "${APT_ETC}/sources.list.d"
+cat > "${APT_ETC}/sources.list" <<EOF
+deb ${DEBIAN_URI} trixie main
+deb ${SECURITY_URI} trixie-security main
+EOF
+mkdir -- "${APT_ETC}/sources.list.d/nested"
+if scorpionos_audit_apt_sources "${APT_ETC}" "${DEBIAN_URI}" "${SECURITY_URI}" >/dev/null 2>&1; then
+    fail "nested source directory accepted"
+fi
+rmdir -- "${APT_ETC}/sources.list.d/nested"
+printf 'not an APT source\\n' > "${APT_ETC}/sources.list.d/ignored.conf"
+if scorpionos_audit_apt_sources "${APT_ETC}" "${DEBIAN_URI}" "${SECURITY_URI}" >/dev/null 2>&1; then
+    fail "unrecognized file in sources.list.d accepted"
+fi
+rm -- "${APT_ETC}/sources.list.d/ignored.conf"
+
 printf 'APT source audit tests passed.\n'
