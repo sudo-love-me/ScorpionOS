@@ -118,6 +118,11 @@ cat "${CONFIG_MANIFEST}" | tee -a "${BUILD_LOG}"
 
 log "Copying the reviewed live-build configuration."
 cp -a -- "${CONFIG_SOURCE}" "${BUILD_DIR}/config"
+# The source checkout is user-owned. Remove its owner's ability to mutate the
+# privileged build copy after validation, then verify ownership and contents.
+chown -R --no-dereference 0:0 -- "${BUILD_DIR}/config" || fail "Could not transfer the copied build configuration to root ownership."
+CONFIG_NONROOT_ENTRY="$(find "${BUILD_DIR}/config" ! -user 0 -print -quit)" || fail "Could not verify copied build configuration ownership."
+[[ -z "${CONFIG_NONROOT_ENTRY}" ]] || fail "Copied build configuration contains a non-root-owned entry."
 scorpionos_verify_build_config_manifest "${BUILD_DIR}/config" "${CONFIG_MANIFEST}" || fail "Copied build configuration differs from the validated source manifest or is unsafe; refusing privileged live-build execution."
 cd -- "${BUILD_DIR}"
 
