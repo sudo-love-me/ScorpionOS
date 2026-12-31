@@ -8,7 +8,7 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 assert_valid() {
     local value="$1"
     if ! scorpionos_validate_snapshot_timestamp "${value}"; then
-        printf 'Expected valid snapshot timestamp: %s\\n' "${value}" >&2
+        printf 'Expected valid snapshot timestamp: %s\n' "${value}" >&2
         exit 1
     fi
 }
@@ -16,7 +16,7 @@ assert_valid() {
 assert_invalid() {
     local value="$1"
     if scorpionos_validate_snapshot_timestamp "${value}"; then
-        printf 'Unexpectedly accepted snapshot timestamp: %s\\n' "${value}" >&2
+        printf 'Unexpectedly accepted snapshot timestamp: %s\n' "${value}" >&2
         exit 1
     fi
 }
@@ -33,4 +33,4 @@ assert_invalid "20200101T000000Z "
 assert_invalid "99999999T999999Z"
 assert_invalid "$(date -u -d '+1 hour' +%Y%m%dT%H%M%SZ)"
 
-printf 'Snapshot timestamp validation tests passed.\\n'
+printf 'Snapshot timestamp validation tests passed.\n'
