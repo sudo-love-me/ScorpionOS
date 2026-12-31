@@ -58,6 +58,8 @@ The script runs `lb config` once in a fresh build directory with explicit Debian
 4. Do not label the image reproducible based on one build. Perform a second clean build in a newly created disposable build directory/guest and compare artifact hashes and documented differences.
 5. Retain build logs and manifests as evidence, excluding credentials and personal data.
 
+**Reproducibility limitation:** `package-versions.tsv` records the exact package versions resolved in one build, but the current `trixie` APT suite is not pinned to an immutable repository snapshot. Recording resolved versions is provenance, not input pinning. Do not claim reproducibility until the Debian repository state and other build inputs are fixed or otherwise immutably identified and a second build has been compared.
+
 ## UEFI boot test in QEMU
 
 Run the boot test in a disposable test VM or on a host where QEMU and OVMF are installed. The ISO is read-only input; do not expose physical disks or USB devices to QEMU. Use a fresh copy of the OVMF variable store for each test. Resolve the actual OVMF firmware paths from the installed package rather than assuming a path.
