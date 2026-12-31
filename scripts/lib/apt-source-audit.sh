@@ -39,7 +39,7 @@ scorpionos_audit_apt_sources() {
         # NUL-delimited result in a private temporary file and check find directly.
         local source_file_list
         source_file_list="$(mktemp)" || return 1
-        if ! find "${sources_dir}" -mindepth 1 -maxdepth 1 -type f \\( -name '*.list' -o -name '*.sources' \\) -print0 > "${source_file_list}"; then
+        if ! find "${sources_dir}" -mindepth 1 -maxdepth 1 -type f \( -name '*.list' -o -name '*.sources' \) -print0 > "${source_file_list}"; then
             rm -f -- "${source_file_list}"
             return 1
         fi
