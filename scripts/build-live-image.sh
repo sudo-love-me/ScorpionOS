@@ -35,6 +35,18 @@ trap on_error ERR
 . /etc/os-release
 [[ "${ID:-}" == "debian" && "${VERSION_CODENAME:-}" == "trixie" ]] || fail "Only Debian 13 (Trixie) is permitted for this prototype."
 [[ "$(dpkg --print-architecture)" == "amd64" ]] || fail "Only amd64 is permitted for this prototype."
+command -v find >/dev/null 2>&1 || fail "find is required to verify the privileged source checkout."
+command -v stat >/dev/null 2>&1 || fail "stat is required to verify the privileged source checkout."
+
+# This script sources helpers from the checkout and later passes its config to
+# privileged live-build. A user-owned checkout could be changed concurrently
+# after validation, so require the complete checkout to be root-owned and not
+# group/world-writable before sourcing any repository-controlled helper.
+[[ "$(stat --format='%u' -- "${REPO_ROOT}")" == "0" ]] || fail "Privileged builds require a root-owned source checkout; create a trusted root-owned clone of the reviewed commit."
+UNTRUSTED_SOURCE_ENTRY="$(find "${REPO_ROOT}" ! -uid 0 -print -quit)" || fail "Could not verify source checkout ownership."
+[[ -z "${UNTRUSTED_SOURCE_ENTRY}" ]] || fail "Source checkout contains a non-root-owned entry; refusing to source repository-controlled code as root."
+WRITABLE_SOURCE_ENTRY="$(find "${REPO_ROOT}" -perm /022 -print -quit)" || fail "Could not verify source checkout permissions."
+[[ -z "${WRITABLE_SOURCE_ENTRY}" ]] || fail "Source checkout contains a group/world-writable entry; refusing privileged build."
 
 [[ -r "${SCRIPT_DIR}/lib/snapshot-inputs.sh" && ! -L "${SCRIPT_DIR}/lib/snapshot-inputs.sh" ]] || fail "Snapshot input validator is missing or unsafe."
 # shellcheck source=scripts/lib/snapshot-inputs.sh
@@ -60,13 +72,7 @@ scorpionos_validate_build_config_layout "${CONFIG_SOURCE}" || fail "Build config
 [[ "${BUILD_TIMEOUT_SECONDS}" =~ ^[1-9][0-9]{0,4}$ ]] || fail "SCORPIONOS_BUILD_TIMEOUT_SECONDS must be an integer from 1 to 86400."
 (( BUILD_TIMEOUT_SECONDS <= 86400 )) || fail "Build timeout must not exceed 86400 seconds."
 
-REPO_OWNER_UID="$(stat --format='%u' -- "${REPO_ROOT}")" || fail "Cannot determine source checkout ownership."
-if [[ "${REPO_OWNER_UID}" -eq 0 ]]; then
-    GIT_COMMAND=(git -C "${REPO_ROOT}")
-else
-    command -v runuser >/dev/null 2>&1 || fail "runuser is required to inspect a non-root-owned checkout without running Git as root."
-    GIT_COMMAND=(runuser --user "${REPO_OWNER_UID}" -- git -C "${REPO_ROOT}")
-fi
+GIT_COMMAND=(git -C "${REPO_ROOT}")
 SOURCE_COMMIT="$("${GIT_COMMAND[@]}" rev-parse --verify HEAD)" || fail "Cannot determine the source commit."
 SOURCE_STATUS="$("${GIT_COMMAND[@]}" status --porcelain --untracked-files=all)" || fail "Cannot inspect source checkout status."
 [[ -z "${SOURCE_STATUS}" ]] || fail "Source checkout is not clean; commit or remove local changes before building."
