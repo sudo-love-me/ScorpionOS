@@ -49,7 +49,8 @@ command -v lb >/dev/null 2>&1 || fail "live-build is missing. Install it from th
 command -v timeout >/dev/null 2>&1 || fail "GNU timeout is required to bound the build duration."
 command -v git >/dev/null 2>&1 || fail "git is required to record the exact source commit."
 command -v stat >/dev/null 2>&1 || fail "stat is required to inspect repository ownership."
-command -v dpkg-query >/dev/null 2>&1 || fail "dpkg-query is required to record the live-build version."
+command -v dpkg-query >/dev/null 2>&1 || fail "dpkg-query is required to record package versions."
+ARCHIVE_KEYRING_VERSION="$(dpkg-query -W -f='${Version}' debian-archive-keyring 2>/dev/null)" || fail "debian-archive-keyring must be installed to verify Debian repository signatures."
 [[ -d "${CONFIG_SOURCE}" ]] || fail "Repository config directory is missing: ${CONFIG_SOURCE}"
 [[ "${BUILD_DIR}" =~ ^/var/tmp/scorpionos-live-build([.-][A-Za-z0-9._-]+)?$ ]] || fail "Build directory must be /var/tmp/scorpionos-live-build or a named sibling below /var/tmp."
 [[ ! -L "${BUILD_DIR}" ]] || fail "Refusing to use a symbolic-link build directory."
@@ -96,6 +97,7 @@ log "Recording source and toolchain metadata."
     printf 'distribution=%s\n' "${PRETTY_NAME:-Debian Trixie}"
     printf 'architecture=%s\n' "$(dpkg --print-architecture)"
     printf 'live_build_version=%s\n' "$(dpkg-query -W -f='${Version}' live-build)"
+    printf 'debian_archive_keyring_version=%s\n' "${ARCHIVE_KEYRING_VERSION}"
     printf 'build_timeout_seconds=%s\n' "${BUILD_TIMEOUT_SECONDS}"
     printf 'debian_snapshot_timestamp=%s\n' "${DEBIAN_SNAPSHOT}"
     printf 'debian_snapshot_url=%s\n' "${DEBIAN_SNAPSHOT_URL}"
@@ -136,6 +138,7 @@ log "Building the prototype ISO with a ${BUILD_TIMEOUT_SECONDS}-second timeout."
 run_logged "live-build output:" timeout --signal=TERM --kill-after=60s "${BUILD_TIMEOUT_SECONDS}s" lb build
 
 # Preserve the signed repository metadata that APT used for this build.
+shopt -s nullglob
 readonly APT_LIST_DIR="${BUILD_DIR}/chroot/var/lib/apt/lists"
 readonly RELEASE_HASHES="${BUILD_DIR}/release-metadata-sha256.txt"
 [[ -d "${APT_LIST_DIR}" && ! -L "${APT_LIST_DIR}" ]] || fail "APT package-list directory is missing after the build."
