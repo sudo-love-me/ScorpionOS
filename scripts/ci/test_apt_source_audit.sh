@@ -154,6 +154,39 @@ if scorpionos_audit_apt_sources "${APT_ETC}" "${DEBIAN_URI}" "${SECURITY_URI}" >
     fail "duplicate Deb822 Types field with an empty first value accepted"
 fi
 
+# Empty first values must not allow duplicate Deb822 identity fields.
+for field in URIs Suites Components; do
+    case "${field}" in
+        URIs) valid_value="${DEBIAN_URI}" ;;
+        Suites) valid_value="trixie" ;;
+        Components) valid_value="main" ;;
+    esac
+    cat > "${APT_ETC}/sources.list.d/debian.sources" <<EOF
+Types: deb
+${field}:
+${field}: ${valid_value}
+URIs: ${DEBIAN_URI}
+Suites: trixie
+Components: main
+
+Types: deb
+URIs: ${SECURITY_URI}
+Suites: trixie-security
+Components: main
+EOF
+    # Avoid a duplicate of the same field in the valid stanza above.
+    if [[ "${field}" == "URIs" ]]; then
+        sed -i '5d' "${APT_ETC}/sources.list.d/debian.sources"
+    elif [[ "${field}" == "Suites" ]]; then
+        sed -i '6d' "${APT_ETC}/sources.list.d/debian.sources"
+    else
+        sed -i '7d' "${APT_ETC}/sources.list.d/debian.sources"
+    fi
+    if scorpionos_audit_apt_sources "${APT_ETC}" "${DEBIAN_URI}" "${SECURITY_URI}" >/dev/null 2>&1; then
+        fail "duplicate Deb822 ${field} field with an empty first value accepted"
+    fi
+done
+
 # Reject a symlinked sources.list.d directory.
 rm -f -- "${APT_ETC}/sources.list"
 rm -rf -- "${APT_ETC}/sources.list.d"
