@@ -85,7 +85,7 @@ These controls reduce specific risks but do not replace an actual build and boot
 
 Re-review is required after F-01 through F-03 have evidence. The assistant's review is a technical assessment and does not constitute an independent human maintainer approval or project-owner acceptance where governance requires those separately.
 
-## Review refresh — current head `053a9efcbb01fda4caf7571cd196b76a789e9778`
+## Review refresh — current head `08b39eb833d93bd2d0c2ec9a4ea98675d6628f0a`
 
 ### Additional files and paths re-inspected
 
@@ -107,13 +107,13 @@ The refresh included the current versions of:
 #### F-05 — User-owned copied build configuration remained mutable during privileged use
 
 **Severity:** High  
-**Status:** Remediated in source; CI retest pending
+**Status:** Remediated in source; current-head CI retest passed
 
 The builder copied the validated configuration with `cp -a`, which preserved the original checkout owner's ownership. Since the build runs as root, the unprivileged checkout owner could retain write access to copied configuration entries between validation and live-build consumption. This weakened the intended privileged trust boundary.
 
 **Change:** The script now recursively transfers the copied configuration to root ownership without dereferencing symlinks, verifies every copied entry is root-owned, and only then re-verifies the SHA-256 manifest before running `lb config`.
 
-**Retest required:** Current-head documentation workflow must pass its shell regression suite. The guarded VM build must then prove the exact current source succeeds with the new ownership handling.
+**Retest evidence:** The current-head Documentation and governance workflow passed, including the build-script syntax and shell regression tests. The guarded VM build is still required to prove the exact source succeeds under the target Debian environment.
 
 #### F-06 — Empty duplicate Deb822 identity fields could evade duplicate-field detection
 
@@ -124,7 +124,7 @@ The APT source parser used token counts as a proxy for whether `URIs`, `Suites`,
 
 **Change:** The parser now tracks field occurrence counts independently from parsed token counts and rejects duplicates even when the first value is empty. Regression cases cover empty-first duplicate `URIs`, `Suites`, and `Components` fields.
 
-**Retest required:** Current-head documentation workflow must pass the complete APT audit test suite.
+**Retest evidence:** The current-head Documentation and governance workflow passed, including the complete APT audit regression suite.
 
 ### CodeQL action pin verification
 
@@ -141,11 +141,37 @@ The checkout action remains pinned to `11bd71901bbe5b1630ceea73d27597364c9af683`
 
 ### Current CI state at refresh
 
-The changes after the earlier green head trigger fresh workflows. No result on an earlier SHA is transferable to this head. The exact current head must have successful Documentation and governance, Rust, and CodeQL runs before the CI status can be marked PASS. Until those runs finish, CI status is **NOT VERIFIED**.
+The exact current PR head `08b39eb833d93bd2d0c2ec9a4ea98675d6628f0a` has successful Documentation and governance, Rust, and CodeQL workflows. The CodeQL check reports no new alerts for this PR. CI status is **PASS** for the configured checks only; this does not establish runtime build, reproducibility, or boot acceptance.
 
 ### Current merge decision
 
-**NOT APPROVED FOR MERGE.** F-05 and F-06 have code remediations but need current-head CI retest. The original high-severity build/second-build/UEFI acceptance blockers F-01 through F-03 remain open. The PR also remains draft and targets `architecture/tails-inspired-live-privacy-pivot`, not `main`.
+**NOT APPROVED FOR MERGE.** F-05 and F-06 are remediated and the current-head CI regression checks pass. The original high-severity build/second-build/UEFI acceptance blockers F-01 through F-03 remain open. The PR also remains draft and targets `architecture/tails-inspired-live-privacy-pivot`, not `main`.
 
 No successful guarded ISO build, reproducibility comparison, or conclusive UEFI boot is claimed by this refresh.
+
+## Current review audit — 2026-12-31
+
+### Exact reviewed PR head and CI evidence
+
+- PR: #11
+- Head SHA: `08b39eb833d93bd2d0c2ec9a4ea98675d6628f0a`
+- Base: `architecture/tails-inspired-live-privacy-pivot`
+- PR state: open, draft
+- GitHub mergeable: true (platform mergeability only; not a technical approval)
+- Documentation and governance workflow: success, run [52963292626](https://github.com/sudo-love-me/ScorpionOS/actions/runs/52963292626)
+- Rust workflow: success, run [52963292657](https://github.com/sudo-love-me/ScorpionOS/actions/runs/52963292657)
+- CodeQL workflow: success, run [52963292592](https://github.com/sudo-love-me/ScorpionOS/actions/runs/52963292592)
+- CodeQL check: success; no new alerts reported for this PR.
+
+### Additional source-level observations
+
+- The privileged build configuration copy is root-owned before manifest re-verification; current-head shell CI exercises the helper tests, but does not execute the root-only copy/chown path in the actual target VM.
+- The APT audit parser rejects unknown Deb822 fields and duplicate identity fields, including empty-first duplicate cases. Current-head regression suite passed.
+- The build script still relies on post-build inspection of the chroot APT source files and retained InRelease files. The real build is needed to confirm that the actual live-build version produces the expected paths and filenames.
+- The build script writes package inventory and hashes, but does not yet produce a signed provenance attestation. Hashes provide integrity comparison, not publisher authenticity.
+- The current PR does not provide a second clean build comparison or successful OVMF boot evidence.
+
+### Current decision
+
+**NOT APPROVED FOR MERGE.** CI is green on the exact PR head, and the two source defects F-05/F-06 have passing regression tests. F-01/F-02/F-03 remain high-severity release acceptance blockers. Keep the PR draft until the guarded ISO build, independent rebuild, and UEFI boot gates pass. No merge to `main` is authorized by this review.
 
