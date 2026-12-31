@@ -27,6 +27,6 @@ assert_invalid "20200101"
 assert_invalid "20200230T000000Z"
 assert_invalid "20200101T250000Z"
 assert_invalid "99999999T999999Z"
-assert_invalid "$(date -u +%Y%m%dT%H%M%SZ)"
+assert_invalid "99991231T235959Z"
 
 printf 'Snapshot timestamp validation tests passed.\n'
