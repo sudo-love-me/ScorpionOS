@@ -34,9 +34,9 @@ The owner approved the Tails-inspired, privacy-first live OS direction recorded 
 
 ## Current verified baseline
 
-Commit: `747b7bec1e00f9bddb7a2aef55c42b6bb77decb9`
+Commit: `2b6122ffdaff4573fcd4deb516c90f5e54118edc`
 
-GitHub Actions runs: [Rust checks](https://github.com/sudo-love-me/ScorpionOS/actions/runs/52883808726) and [documentation/governance checks](https://github.com/sudo-love-me/ScorpionOS/actions/runs/52883808700)
+GitHub Actions runs: [Rust checks](https://github.com/sudo-love-me/ScorpionOS/actions/runs/52884393703) and [documentation/governance checks](https://github.com/sudo-love-me/ScorpionOS/actions/runs/52884393702)
 
 Observed result:
 - `cargo fmt --all -- --check`: passed.
