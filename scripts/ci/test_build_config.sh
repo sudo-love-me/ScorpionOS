@@ -112,4 +112,38 @@ for temporary_file in "${MANIFEST}".verify.*; do
     [[ ! -e "${temporary_file}" ]] || fail "manifest verification left a temporary file"
 done
 
+# A failed downstream pipeline stage must not publish a partial manifest.
+for failed_command in sort xargs; do
+    if [[ "${failed_command}" == "sort" ]]; then
+        sort() { return 1; }
+    else
+        xargs() { return 1; }
+    fi
+    FAILED_STAGE_MANIFEST="${TEST_ROOT}/failed-${failed_command}.sha256"
+    if scorpionos_write_build_config_manifest "${SOURCE}" "${FAILED_STAGE_MANIFEST}"; then
+        fail "manifest writer accepted failed ${failed_command} stage"
+    fi
+    [[ ! -e "${FAILED_STAGE_MANIFEST}" && ! -L "${FAILED_STAGE_MANIFEST}" ]] || fail "failed ${failed_command} stage published a partial manifest"
+    unset -f "${failed_command}"
+done
+
+# Existing destinations must never be replaced, including under a race.
+EXISTING_MANIFEST="${TEST_ROOT}/existing-manifest.sha256"
+printf 'owner-controlled sentinel\n' > "${EXISTING_MANIFEST}"
+if scorpionos_write_build_config_manifest "${SOURCE}" "${EXISTING_MANIFEST}"; then
+    fail "manifest writer replaced an existing destination"
+fi
+[[ "$(cat -- "${EXISTING_MANIFEST}")" == "owner-controlled sentinel" ]] || fail "existing manifest content was changed"
+
+# Manifest tampering must be detected, and the verification temp file removed.
+TAMPERED_MANIFEST="${TEST_ROOT}/tampered-manifest.sha256"
+cp -- "${MANIFEST}" "${TAMPERED_MANIFEST}"
+printf '# tampered\n' >> "${TAMPERED_MANIFEST}"
+if scorpionos_verify_build_config_manifest "${COPY}" "${TAMPERED_MANIFEST}"; then
+    fail "tampered manifest was accepted"
+fi
+for temporary_file in "${TAMPERED_MANIFEST}".verify.*; do
+    [[ ! -e "${temporary_file}" ]] || fail "tampered-manifest verification left a temporary file"
+done
+
 printf 'Build configuration integrity tests passed.\n'
