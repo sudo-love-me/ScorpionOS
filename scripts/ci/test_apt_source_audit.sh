@@ -49,6 +49,21 @@ Components: main
 EOF
 scorpionos_audit_apt_sources "${APT_ETC}" "${DEBIAN_URI}" "${SECURITY_URI}" >/dev/null || fail "valid Deb822 sources rejected"
 
+# The final source-file enumeration must propagate find failures as well.
+find() {
+    local argument
+    for argument in "$@"; do
+        if [[ "${argument}" == "-print0" ]]; then
+            return 1
+        fi
+    done
+    command find "$@"
+}
+if scorpionos_audit_apt_sources "${APT_ETC}" "${DEBIAN_URI}" "${SECURITY_URI}" >/dev/null 2>&1; then
+    fail "APT source audit accepted a failed source-file enumeration"
+fi
+unset -f find
+
 printf '\nTypes: deb\nURIs: https://example.invalid/debian/\nSuites: trixie\nComponents: main\n' >> "${APT_ETC}/sources.list.d/debian.sources"
 if scorpionos_audit_apt_sources "${APT_ETC}" "${DEBIAN_URI}" "${SECURITY_URI}" >/dev/null 2>&1; then
     fail "unexpected Deb822 repository accepted"
