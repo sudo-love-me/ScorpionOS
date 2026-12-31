@@ -115,6 +115,7 @@ run_logged "live-build output:" timeout --signal=TERM --kill-after=60s "${BUILD_
 
 readonly PACKAGE_MANIFEST="${BUILD_DIR}/binary/live/filesystem.packages"
 [[ -s "${PACKAGE_MANIFEST}" && -f "${PACKAGE_MANIFEST}" && ! -L "${PACKAGE_MANIFEST}" ]] || fail "live-build completed without the expected non-empty package manifest: ${PACKAGE_MANIFEST}"
+[[ ! -e "${BUILD_DIR}/package-manifest.txt" && ! -L "${BUILD_DIR}/package-manifest.txt" ]] || fail "Refusing to overwrite an unexpected package-manifest destination."
 install -m 0600 -- "${PACKAGE_MANIFEST}" "${BUILD_DIR}/package-manifest.txt"
 log "Package manifest copied to ${BUILD_DIR}/package-manifest.txt"
 
