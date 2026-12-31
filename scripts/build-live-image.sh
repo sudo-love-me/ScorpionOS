@@ -2,6 +2,10 @@
 set -Eeuo pipefail
 umask 077
 
+# Avoid inheriting an attacker-controlled PATH in this root-only build script.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+
 readonly SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 readonly REPO_ROOT="$(cd -- "${SCRIPT_DIR}/.." && pwd -P)"
 readonly CONFIG_SOURCE="${REPO_ROOT}/config"
