@@ -1,0 +1,73 @@
+name: Dependency security and SBOM
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-security-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit-and-sbom:
+    name: Audit dependencies and generate CycloneDX SBOM
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Install current stable Rust for security tooling
+        run: rustup toolchain install stable --profile minimal
+
+      - name: Install pinned cargo-audit
+        run: cargo +stable install --locked cargo-audit --version 0.23.0
+
+      - name: Audit locked dependencies against RustSec
+        run: cargo +stable audit --file Cargo.lock
+
+      - name: Install pinned CycloneDX generator
+        run: cargo +stable install --locked cargo-cyclonedx --version 0.5.10
+
+      - name: Generate CycloneDX SBOM for all workspace packages
+        run: cargo +stable cyclonedx --format json --all-features --all --target all --spec-version 1.5 --license-strict --override-filename scorpionos.cdx
+
+      - name: Validate generated SBOM files
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mapfile -t sboms < <(find crates -type f -name 'scorpionos.cdx.json' -print | LC_ALL=C sort)
+          if [[ "${#sboms[@]}" -eq 0 ]]; then
+            echo "No CycloneDX SBOM files were generated." >&2
+            exit 1
+          fi
+          python3 - "${sboms[@]}" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          for name in sys.argv[1:]:
+              path = Path(name)
+              with path.open(encoding="utf-8") as stream:
+                  document = json.load(stream)
+              if document.get("bomFormat") != "CycloneDX":
+                  raise SystemExit(f"{path}: unexpected SBOM format")
+              if document.get("specVersion") != "1.5":
+                  raise SystemExit(f"{path}: unexpected CycloneDX spec version")
+              if not isinstance(document.get("components"), list):
+                  raise SystemExit(f"{path}: components must be an array")
+              print(f"Validated CycloneDX SBOM: {path}")
+          PY
+
+      - name: Retain CycloneDX SBOM artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scorpionos-cyclonedx-sbom
+          path: crates/**/scorpionos.cdx.json
+          if-no-files-found: error
+          retention-days: 30
