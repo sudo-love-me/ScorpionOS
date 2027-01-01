@@ -6,7 +6,7 @@ started manually.
 ## Checks performed
 
 - Validates exact CSV headers, row structure, and unique non-empty identifiers
-  in the requirements, traceability, test, and risk registers.
+  in the requirements, traceability, test, risk, and AI contribution registers.
 - Requires every requirement to have a traceability-matrix row.
 - Checks test and risk identifiers referenced by the matrix and requirement
   identifiers referenced by the test register.
