@@ -2,7 +2,7 @@
 
 **Status:** Initial inventory; update before adding or redistributing dependencies.
 
-ScorpionOS proposes Debian 13 (Trixie) as its initial live-only platform.
+ScorpionOS selects Debian 13 (Trixie) as its initial live-only platform.
 Each upstream project and package retains its own license. Do not assume this
 repository's Apache-2.0 license applies to upstream code, firmware, fonts,
 icons, wallpapers, or other assets.
