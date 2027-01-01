@@ -1,25 +1,42 @@
-# Phase 09 — Applications, Package Management and Compatibility
+# Phase 09 — Applications, Debian Packaging and Compatibility
 
 **Status:** Planned  
-**Depends on:** Phases 02, 05, 07 and 08  
-**Exit gate:** Safe application lifecycle and documented compatibility tiers.
+**Depends on:** Phases 02, 05, 07, and 08  
+**Exit gate:** Safe application lifecycle and documented compatibility tiers for the live image.
 
 ## Work packages
-1. RPM as base/system package format and Flatpak for suitable desktop applications.
-2. Software center with clear publisher, permissions, source, license, update and sandbox information.
-3. Package signature verification, repository priority, dependency resolution and rollback behavior.
-4. App permissions through portals; removable media, camera, microphone, location and network access.
-5. Default apps: browser, mail/calendar choices, office/PDF, media, archive, terminal, backup and settings.
-6. Windows compatibility evaluation using Wine/Proton/Bottles; publish per-app compatibility status.
-7. Fonts, codecs, printing, scanning, document formats and peripheral support.
-8. Developer tools and optional development profile.
-9. App uninstall, user data retention, reset and migration policy.
+
+1. Use Debian APT/dpkg and authenticated Debian repositories for base/system
+   packages; use .deb packages. Do not plan RPM as the system package format.
+2. Evaluate Flatpak only for applications where its runtime, sandbox, size,
+   provenance, and maintenance costs are justified.
+3. Provide software-source, publisher, permission, license, and update
+   provenance information for included applications.
+4. Verify package signatures, repository metadata, package hashes, and
+   repository priority.
+5. Curate a minimal live application set for INVESTIGATOR, CLANDESTINE, and
+   ASSASSIN; mode-specific application allowlists must be testable.
+6. Review file, removable-media, camera, microphone, location, and network
+   permissions.
+7. Review fonts, codecs, printing, scanning, document formats, and peripheral
+   support before inclusion.
+8. Define optional developer tools separately from the minimum live base.
+9. Document application uninstall, user-data retention, and volatile-session
+   behavior.
+
+Windows application replacement or compatibility is not an initial product
+objective. Do not promise Wine/Proton compatibility without a separately
+approved use case and reproducible compatibility tests.
 
 ## Owner approvals
-Adding proprietary software, telemetry-enabled apps, commercial codecs, broad app permissions or third-party repositories.
+
+Adding proprietary software, telemetry-enabled applications, commercial
+codecs, broad application permissions, or third-party repositories.
 
 ## Acceptance criteria
+
 - Software sources are authenticated and packages have provenance.
-- App permission model is understandable and testable.
+- Application permissions are understandable and testable.
+- Mode-specific application allowlists are verified.
 - Compatibility claims are based on reproducible tests.
-- Uninstall and data-retention behavior is documented.
+- User-data retention and live-session cleanup are documented.
