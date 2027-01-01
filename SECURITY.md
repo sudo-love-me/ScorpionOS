@@ -11,11 +11,28 @@ channel. Do not include secrets, personal data, or live credentials in reports.
 ## Scope
 
 Reports may include privilege-boundary failures, unsafe handling of untrusted
-input, update or build integrity issues, application isolation failures, and
-vulnerabilities in ScorpionOS-maintained code.
+input, update or build integrity issues, application isolation failures,
+network fail-open behavior, unintended internal-disk access, evidence
+contamination, and vulnerabilities in ScorpionOS-maintained code.
 
-Upstream Fedora, Linux, KDE, and third-party issues should also be reported
-through their respective security processes.
+Upstream Debian, Linux kernel, systemd, AppArmor, and third-party issues should
+also be reported through their respective security processes.
+
+## Current security posture
+
+ScorpionOS is pre-alpha. Debian 13 is the proposed initial live-only platform.
+AppArmor is Debian's default mandatory access-control framework, but the
+presence of AppArmor in Debian does not prove that ScorpionOS profiles are
+loaded, correctly configured, or enforcing. Runtime state and policy must be
+tested on the built image before making an enforcement claim.
+
+The three operating modes share a kernel and privileged base. They are not
+independent kernel security domains. Tor protection, volatile-session behavior,
+no-automatic-internal-disk access, and evidence-integrity controls must each
+be verified with tests before being described as implemented.
+
+No claim of anonymity, amnesia, forensic soundness, or tamper resistance is
+made by this policy.
 
 ## Response
 
