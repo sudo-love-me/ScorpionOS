@@ -1,7 +1,7 @@
 # System architecture overview
 
-**Status:** Proposed — platform and mode implementation not yet complete  
-**Initial hardware target:** Lenovo ThinkPad T480s, x86-64 UEFI  
+**Status:** Proposed — platform and mode implementation not yet complete
+**Initial hardware target:** Lenovo ThinkPad T480s, x86-64 UEFI
 **Initial platform:** Debian 13 (Trixie), amd64, live-only
 
 ## Architecture
@@ -22,12 +22,10 @@ to increase Rust usage is not a project objective.
 
 ## Trust domains
 
-1. Applications are untrusted by default and receive only explicitly approved
-   permissions.
+1. Applications are untrusted by default and receive only explicitly approved permissions.
 2. The user session runs desktop and utility processes without root.
 3. Privileged services are small, narrowly scoped, and require authorization.
-4. The operating-system domain includes the kernel, init, MAC policy, storage,
-   networking, and mode enforcement.
+4. The operating-system domain includes the kernel, init, MAC policy, storage, networking, and mode enforcement.
 5. The boot and firmware domain includes UEFI and verified boot components.
 
 The GUI is not a security boundary. Every privileged service must validate
@@ -40,8 +38,7 @@ inputs independently and fail closed.
 - APT and dpkg with .deb packages; no RPM-based platform.
 - AppArmor as Debian's default MAC framework, subject to explicit profile
   configuration and runtime verification before claiming enforcement.
-- systemd for service management and NetworkManager only where required by the
-  selected live environment.
+- systemd for service management and NetworkManager only where required by the selected live environment.
 - A minimal live environment with explicit package and service allowlists.
 - Volatile-by-default session storage and no automatic internal-disk mounting.
 - Three validated operational mode profiles, with fail-closed selection and
@@ -53,12 +50,10 @@ and resource requirements.
 
 ## Live-only scope and non-goals
 
-- No installer, internal-disk installation, automatic partitioning, formatting,
-  or internal-disk writes in the initial scope.
+- No installer, internal-disk installation, automatic partitioning, formatting, or internal-disk writes in the initial scope.
 - No Windows replacement or migration workflow.
 - No custom kernel or production bootloader.
-- No claim of anonymity, amnesia, forensic soundness, or tamper resistance
-  without a threat model and repeatable evidence.
+- No claim of anonymity, amnesia, forensic soundness, or tamper resistance without a threat model and repeatable evidence.
 - No privileged AI-generated or downloaded code execution.
 
 ## Hardware validation
