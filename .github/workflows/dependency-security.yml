@@ -35,7 +35,7 @@ jobs:
         run: cargo +stable install --locked cargo-cyclonedx --version 0.5.10
 
       - name: Generate CycloneDX SBOM for all workspace packages
-        run: cargo +stable cyclonedx --format json --all-features --all --target all --spec-version 1.5 --license-strict --override-filename scorpionos
+        run: cargo +stable cyclonedx --format json --all-features --all --target all --spec-version 1.5 --license-strict --override-filename scorpionos.cdx
 
       - name: Validate generated SBOM files
         shell: bash
