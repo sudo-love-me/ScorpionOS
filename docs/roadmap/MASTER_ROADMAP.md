@@ -133,7 +133,7 @@ reversibility.
 
 | Decision | Current direction | Status |
 |---|---|---|
-| Initial platform | Debian 13 Trixie, amd64, live-only | Proposed in ADR 0008 |
+| Initial platform | Debian 13 Trixie, amd64, live-only | Accepted in ADR 0008 |
 | Kernel | Debian-supported upstream Linux kernel | Proposed baseline |
 | MAC framework | AppArmor; profiles and enforcement must be verified | Proposed baseline |
 | Package management | APT/dpkg and .deb | Proposed baseline |
