@@ -1,29 +1,29 @@
 # ADR 0001: Use Fedora Linux as the initial platform
 
-- **Status:** Proposed
+- **Status:** Superseded by [ADR 0008](0008-debian-13-live-platform.md)
 - **Date:** 2026-12-30
+- **Superseded:** 2027-01-01
 
 ## Context
 
-ScorpionOS targets a modern x86-64 laptop and prioritizes a usable desktop,
-hardware compatibility, security maintenance, and sustainable scope. A new
-kernel would require substantial driver, power-management, filesystem,
-networking, and security engineering before it could serve as a laptop OS.
+ScorpionOS initially considered a conventional installed desktop operating
+system for modern x86-64 laptops. Fedora, KDE Plasma, and RPM packaging were
+proposed as the platform foundation.
 
-## Decision
+## Historical decision
 
-Use Fedora Linux and its supported kernel as the initial platform. Use KDE
-Plasma on Wayland for the desktop. Develop ScorpionOS-owned utilities and
-services in Rust when appropriate. Keep independent-kernel work isolated as
-an experimental research track.
+The original proposal was to use Fedora Linux and its supported kernel, KDE
+Plasma on Wayland, and RPM packaging. This decision is retained for historical
+traceability only and is no longer the project direction.
+
+## Supersession
+
+ADR 0008 replaces this proposal with a Debian 13 (Trixie), live-only initial
+platform. ScorpionOS is not currently a Windows replacement or an installed
+desktop distribution. The initial deliverable is a bootable live environment;
+an installer and internal-disk installation workflow are out of scope.
 
 ## Consequences
 
-Benefits include mature hardware drivers, upstream security infrastructure,
-and an earlier focus on desktop experience. Trade-offs include inheriting
-Fedora's release and maintenance schedules and preserving upstream licensing.
-
-## Revisit when
-
-Reconsider only with documented hardware results, a maintenance plan, and a
-measurable reason to change the base.
+Do not use this ADR as authority for new implementation. Follow ADR 0008 and
+the currently accepted live-image and product-architecture decisions.
