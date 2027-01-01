@@ -9,4 +9,4 @@ license.workspace = true
 workspace = true
 
 [dependencies]
-scorpion-core = { path = "../scorpion-core" }
+scorpion-core = { version = "0.1.0", path = "../scorpion-core" }
