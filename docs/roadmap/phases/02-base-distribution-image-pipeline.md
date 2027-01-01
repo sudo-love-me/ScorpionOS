@@ -6,7 +6,7 @@
 
 ## Work packages
 
-1. Use Debian 13 (Trixie), amd64, as the proposed initial live-image base.
+1. Use Debian 13 (Trixie), amd64, as the selected initial live-image base.
 2. Pin and verify the live-build version used by the build pipeline.
 3. Use one immutable snapshot.debian.org timestamp for all build-time Debian
    package sources; do not mix snapshot timestamps or mutable archive sources.
