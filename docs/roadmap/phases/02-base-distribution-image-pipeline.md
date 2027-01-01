@@ -1,26 +1,51 @@
-# Phase 02 — Base Distribution and Image Pipeline
+# Phase 02 — Debian 13 Base Distribution and Live-Image Pipeline
 
 **Status:** Planned  
 **Depends on:** Phases 00–01  
-**Exit gate:** Repeatable, auditable bootable image with documented package provenance.
+**Exit gate:** Repeatable, auditable Debian 13 live image with documented package provenance.
 
 ## Work packages
-1. Confirm Fedora release and lifecycle policy at implementation time.
-2. Choose image builder (evaluate mkosi, Fedora image tooling, and kiwi-ng against maintainability, reproducibility, UEFI support, and installer integration).
-3. Define package groups: base, desktop, hardware, developer, AI optional, Amnesiac optional.
-4. Define image variants: VM development image, live USB image, installed image, recovery image.
-5. Configure locale, timezone defaults, users/groups, filesystem layout, services, kernel and initramfs.
-6. Establish package signing, repository trust, pinned build inputs, build manifest, checksums, SBOM.
-7. Build in clean CI and retain build logs and provenance.
-8. Test image integrity and boot under QEMU/OVMF before physical hardware.
+
+1. Use Debian 13 (Trixie), amd64, as the proposed initial live-image base.
+2. Pin and verify the live-build version used by the build pipeline.
+3. Use one immutable snapshot.debian.org timestamp for all build-time Debian
+   package sources; do not mix snapshot timestamps or mutable archive sources.
+4. Set SOURCE_DATE_EPOCH from a documented source value and record it in the
+   build manifest.
+5. Define minimal package and service allowlists for the common live base.
+6. Keep build-time repositories distinct from runtime repositories embedded
+   in the live image; document and verify both.
+7. Verify APT Release metadata signatures and package hashes; record exact
+   package versions and source metadata.
+8. Build in a disposable clean Debian 13 environment and retain logs,
+   provenance, package inventory, checksums, and SBOM inputs.
+9. Perform a second independent clean build and compare outputs with diffoscope.
+10. Classify all differences. Do not assume boot-screen or firmware differences
+    are acceptable without identifying the exact files and proving the core
+    system image is equivalent.
+11. Boot the resulting image under QEMU/OVMF with no host disks attached.
+
+## Scope exclusions
+
+This phase produces a live image only. It does not build an installer, an
+installed-system image, or any workflow that partitions or writes to a
+physical internal disk.
 
 ## Owner approvals
-- Fedora release/base version and support lifecycle.
-- Inclusion of proprietary firmware, codecs, or non-free components.
-- Image telemetry, analytics, or online services.
+
+Adding non-free firmware, proprietary components, telemetry, analytics, or
+online services requires explicit review and approval.
 
 ## Acceptance criteria
-- Same declared inputs produce equivalent/reproducible outputs to the defined standard.
-- Image boots in UEFI VM and has verified checksum/signature process.
-- Package list and license inventory are published.
-- No installer or image build writes to a physical disk.
+
+- A clean Debian 13 build succeeds using pinned tooling and one immutable
+  build-time snapshot.
+- SOURCE_DATE_EPOCH and all build inputs are recorded.
+- A second clean build completes; diffoscope output is retained and every
+  material difference is classified.
+- The core filesystem image and package inventory meet the documented
+  reproducibility criteria.
+- QEMU/OVMF boot reaches the documented hand-off state with no host block
+  devices attached.
+- Package provenance, licenses, checksums, and SBOM are recorded.
+- No build or test writes to a physical disk.
