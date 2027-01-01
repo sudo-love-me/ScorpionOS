@@ -1,33 +1,57 @@
-# Phase 12 — Amnesiac USB Mode
+# Phase 12 — Shared Volatile Live-Session and Amnesic-by-Default Baseline
 
-**Status:** Future planned capability  
-**Depends on:** Phases 02–07, 10 and 13  
-**Exit gate:** Verified live session that avoids internal storage writes by default, with limitations clearly documented.
+**Status:** Cross-cutting requirement for all three modes; implementation and verification pending  
+**Depends on:** Phase 02 and mode-specific work in ADR 0007  
+**Exit gate:** Verified default non-persistence and internal-storage protection across all supported modes.
 
 ## Product definition
-A separate boot profile that runs from USB and aims to leave no session data on the host's internal storage. This is a privacy-oriented operating mode, not a guarantee of anonymity or protection against compromised firmware, malicious peripherals, physical observation, memory attacks, or network-level identification.
+
+This phase is not a fourth operating mode. Volatile-session behavior and
+amnesic-by-default storage policy are shared platform properties applied to
+INVESTIGATOR, CLANDESTINE, and ASSASSIN. Each mode may have different
+application, network, and evidence-workspace rules, but none may silently
+persist session data or write to internal storage.
+
+This is not a guarantee of anonymity or perfect memory erasure. Firmware,
+UEFI variables, malicious peripherals, physical observation, RAM remanence,
+network metadata, and hardware behavior remain relevant limitations.
 
 ## Work packages
-1. Threat model: host disk, swap, hibernation, firmware, UEFI variables, crash dumps, logs, network metadata, USB controller, RAM remanence and physical attacker.
-2. Read-only live image design with immutable or verified system image.
-3. Internal disks not mounted automatically; explicit block-device deny policy and tests that verify no writes.
-4. Session data in RAM-backed temporary storage; avoid swap to internal disk.
-5. Shutdown cleanup and memory-clearing strategy, documenting hardware limitations.
-6. Disable persistent logs, crash dumps and indexing that could write to host storage.
-7. Network profile design: no forced anonymity claim; decide whether Tor routing is a supported mode and define fail-closed behavior if adopted.
-8. DNS, IPv6, captive portal, time sync, proxy and leak testing.
-9. MAC randomization and peripheral privacy controls with compatibility disclosures.
-10. Optional encrypted persistence as a separate, off-by-default feature with a clear threat-model warning.
-11. Verify behavior under abrupt power loss, forced shutdown, kernel panic, USB removal and low-memory conditions.
-12. Forensic validation on test devices and independent review before public claims.
-13. Separate Amnesiac release image and clear boot menu distinction from normal installed ScorpionOS.
+
+1. Threat model host disk, swap, hibernation, firmware, UEFI variables, crash
+   dumps, logs, network metadata, USB controller, RAM remanence, and physical
+   attacker.
+2. Use a read-only or integrity-verified live system image with a documented
+   volatile overlay.
+3. Keep internal disks unmounted by default and test that boot and mode changes
+   perform no internal-disk writes.
+4. Keep session data in RAM-backed temporary storage where practical; document
+   memory pressure and low-memory failure behavior.
+5. Disable swap to internal storage and hibernation in the live profile unless
+   a separately reviewed design proves safe behavior.
+6. Define shutdown cleanup for temporary state and document hardware limits
+   on memory clearing.
+7. Prevent logs, crash dumps, caches, indexing, and telemetry from silently
+   persisting sensitive session data.
+8. Apply the common baseline to all three modes, with additional restrictions
+   for forensic acquisition and protected networking.
+9. Keep optional encrypted persistence off by default. Any future persistence
+   design requires a separate threat-model review and explicit owner approval.
+10. Test abrupt power loss, forced shutdown, kernel panic, USB removal, and
+    low-memory conditions using disposable test equipment.
+11. Document measured limitations before making any amnesia or privacy claim.
 
 ## Owner approvals
-Enabling persistence, mounting internal disks, routing all traffic through Tor/VPN, MAC randomization exceptions, crash reporting, or any feature that writes session state to removable media.
+
+Persistence activation, internal-disk mounting, session-state export, crash
+reporting, telemetry, or any feature that writes session state to removable
+media.
 
 ## Acceptance criteria
-- Internal disk remains unmounted and no writes are observed in defined test cases.
-- Swap, hibernation, logs, caches and crash dumps do not persist to host storage.
-- Network routing and leak behavior are measured and documented.
-- Persistence is absent by default and opt-in only.
-- Privacy claims include known limitations and independent test evidence.
+
+- Internal disks remain unmounted and no writes are observed in defined tests.
+- Swap, hibernation, logs, caches, and crash dumps do not persist session data
+  to internal storage.
+- Persistence is absent by default.
+- All three modes pass the shared volatile-session tests.
+- Limitations are documented; no claim of perfect erasure or anonymity is made.
