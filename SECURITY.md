@@ -20,7 +20,7 @@ also be reported through their respective security processes.
 
 ## Current security posture
 
-ScorpionOS is pre-alpha. Debian 13 is the proposed initial live-only platform.
+ScorpionOS is pre-alpha. Debian 13 is the selected initial live-only platform.
 AppArmor is Debian's default mandatory access-control framework, but the
 presence of AppArmor in Debian does not prove that ScorpionOS profiles are
 loaded, correctly configured, or enforcing. Runtime state and policy must be
