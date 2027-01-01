@@ -24,7 +24,9 @@ jobs:
       - name: Check out source
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Validate Markdown links and governance registers
-        run: python3 scripts/ci/validate_docs.py
+        run: |
+          python3 scripts/ci/validate_docs.py
+          python3 -m unittest discover -s scripts/ci -p 'test_*.py'
       - name: Validate Debian live-build script syntax and regression tests when present
         shell: bash
         run: |
