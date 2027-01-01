@@ -45,7 +45,7 @@ A volatile live session does not prove that no traces remain. Firmware, UEFI var
 
 ## Development roadmap and current priority
 
-The [Three-Mode Product and Engineering Plan](docs/roadmap/SCORPIONOS_THREE_MODE_PLAN.md) is the current mode-specific planning baseline. The [Master Development Roadmap](docs/roadmap/MASTER_ROADMAP.md) remains the broader programme index and is being reconciled with the approved Debian and three-mode direction; older Fedora-based proposals in it are superseded and must not be treated as current platform decisions.
+The [Three-Mode Product and Engineering Plan](docs/roadmap/SCORPIONOS_THREE_MODE_PLAN.md) is the current mode-specific planning baseline. The [Master Development Roadmap](docs/roadmap/MASTER_ROADMAP.md) has been reconciled to the proposed Debian 13 live-only platform and three-mode direction. Historical Fedora-era ADR 0001 is marked superseded by ADR 0008; historical references remain for decision traceability and are not current platform guidance.
 
 **Current priority: finish the Debian live-image foundation.** Before mode implementation, the current guarded build must produce an artifact with provenance, a second build must be compared, and the ISO must complete a conclusive QEMU/OVMF UEFI boot test in a disposable VM without host block devices.
 
