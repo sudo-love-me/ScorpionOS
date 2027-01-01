@@ -35,4 +35,4 @@
 - Every privileged subsystem has an identified trust boundary and owner.
 - No feature is labeled secure/private/anonymous without a testable claim and stated limitations.
 - Risky operations have an approval and rollback procedure.
-- AI and Amnesiac Mode are represented in the threat model from the beginning.
+- The three operational modes and their shared amnesic-by-default live-session baseline are represented in the threat model from the beginning.
