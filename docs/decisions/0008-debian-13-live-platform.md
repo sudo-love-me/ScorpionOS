@@ -1,6 +1,6 @@
 # ADR 0008: Debian 13 Trixie live-only platform baseline
 
-- **Status:** Proposed
+- **Status:** Accepted by project-owner direction on 2027-01-01
 - **Date:** 2027-01-01
 - **Decision owner:** Project owner
 - **Supersedes:** ADR 0001 (Fedora platform proposal)
@@ -98,5 +98,6 @@ Acceptance requires:
 6. Internal-disk non-mount/non-write behavior is tested.
 7. AppArmor status and selected policies are verified on the built image.
 
-Until these checks pass, this ADR records a platform decision proposal rather
-than an implemented or accepted security capability.
+The platform direction is accepted. The verification criteria above remain
+release and implementation gates; this ADR does not claim that any runtime
+security capability is already implemented or verified.
