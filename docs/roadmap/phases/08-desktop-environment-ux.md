@@ -1,26 +1,40 @@
-# Phase 08 — Desktop Environment and ScorpionOS UX
+# Phase 08 — Live Desktop Environment and ScorpionOS UX
 
 **Status:** Planned  
 **Depends on:** Phases 02 and 05; security baseline from Phase 07  
-**Exit gate:** Consistent, accessible, performant desktop shell.
+**Exit gate:** Consistent, accessible, performant live-session interface.
 
 ## Work packages
-1. Establish visual design system: typography, spacing, iconography, motion, color tokens, light/dark themes.
-2. KDE Plasma on Wayland baseline; document upstream components versus ScorpionOS customizations.
-3. Login/lock screen, session startup, wallpaper, panels, dock/task switcher and notification center.
-4. Launcher/search, settings/control center, file manager, window management and virtual desktops.
-5. Quick settings for Wi-Fi, Bluetooth, audio, display, power, VPN and privacy.
-6. Native-feeling dialogs, file pickers, permission prompts and app installation flows.
-7. Keyboard shortcuts, touchpad gestures, multi-monitor behavior and high-DPI scaling.
-8. Accessibility: keyboard-only use, screen readers, contrast, reduced motion, text scaling and focus visibility.
-9. Performance and memory budgets for target hardware.
+
+1. Establish visual design system: typography, spacing, iconography, motion,
+   color tokens, light/dark themes.
+2. Evaluate desktop/session options against live-image size, accessibility,
+   maintainability, privacy, hardware support, and resource budgets. No
+   desktop environment is selected by this roadmap update.
+3. Design login/session startup, panels, application switcher, notifications,
+   launcher/search, settings, file manager, and window management as needed
+   for the selected environment.
+4. Make active mode and security state visible without exposing sensitive
+   activity in logs or notifications.
+5. Provide explicit, understandable controls for Wi-Fi, Bluetooth, audio,
+   display, power, and supported privacy networking.
+6. Use native permission prompts and file selection flows that clearly show
+   the action, privilege, target, and consequence.
+7. Test keyboard shortcuts, touchpad gestures, multi-monitor behavior, and
+   high-DPI scaling on supported hardware.
+8. Accessibility: keyboard-only use, screen readers, contrast, reduced motion,
+   text scaling, and focus visibility.
+9. Performance and memory budgets for the live environment.
 10. Visual regression and interaction testing.
 
 ## Owner approvals
-Cloud accounts, sync, telemetry, default apps that transmit data, and any UI that hides security-critical consequences.
+
+Cloud accounts, sync, telemetry, default apps that transmit data, and any UI
+that hides security-critical consequences.
 
 ## Acceptance criteria
-- Common tasks are discoverable and consistent.
-- Security prompts clearly identify the action, privilege, target and consequence.
-- No decorative animation blocks accessibility or causes unacceptable performance.
+
+- Common live-session tasks are discoverable and consistent.
+- Security prompts clearly identify action, privilege, target, and consequence.
+- Accessibility and resource budgets are met.
 - Usability testing covers novice users and keyboard/accessibility paths.
