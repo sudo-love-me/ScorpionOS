@@ -1,6 +1,6 @@
 # System architecture overview
 
-**Status:** Proposed — platform and mode implementation not yet complete
+**Status:** Platform direction accepted — implementation and mode verification not yet complete
 **Initial hardware target:** Lenovo ThinkPad T480s, x86-64 UEFI
 **Initial platform:** Debian 13 (Trixie), amd64, live-only
 
