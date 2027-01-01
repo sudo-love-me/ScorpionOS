@@ -1,7 +1,7 @@
 # PR #11 — Independent Technical Review
 
 - Review ID: REV-SCO-PR-011
-- Reviewed head: `053a9efcbb01fda4caf7571cd196b76a789e9778` (latest review refresh; re-run CI evidence pending)
+- Reviewed head at initial review: `053a9efcbb01fda4caf7571cd196b76a789e9778` (historical; see the dated current-head refresh below)
 - Reviewed: 2026-12-31 (refreshed after CI and build-script hardening commits)
 - Reviewer: ChatGPT (automated technical review; not a human independent maintainer)
 - Decision: **NOT APPROVED FOR MERGE**
@@ -189,3 +189,20 @@ The root-only build script sourced helper libraries from the repository checkout
 **Verification:** Current CI can verify Bash syntax and helper regression tests, but cannot prove the target VM checkout ownership and root execution path. The exact commit must be cloned root-owned in the disposable Debian VM and the guarded build must confirm the preflight passes. This changes the operator prerequisite: a normal user-owned working checkout is intentionally rejected.
 
 
+
+
+## Current-head reassessment — 2027-01-01
+
+- PR #11 head verified from GitHub: `d7d0710b712f5afa037e54d368a60a9cd49fce59`.
+- PR remains open and draft; base branch is `architecture/tails-inspired-live-privacy-pivot`. GitHub's `mergeable: true` is platform mergeability only, not technical approval.
+- Exact-head configured workflow results:
+  - Rust checks: success, run [52964672030](https://github.com/sudo-love-me/ScorpionOS/actions/runs/52964672030).
+  - CodeQL security analysis: success, run [52964672084](https://github.com/sudo-love-me/ScorpionOS/actions/runs/52964672084).
+  - Documentation and governance: success, run [52964671992](https://github.com/sudo-love-me/ScorpionOS/actions/runs/52964671992).
+- The exact-head Rust workflow includes `cargo test --workspace --locked`; its success means the earlier incomplete-Cargo.lock finding is not reproduced on this head and should not remain an active blocker without new contrary evidence.
+- The concern that `--updates true` necessarily introduces a third source remains unproven. The actual guarded build must establish the effective APT source set and validate retained metadata.
+- No guarded build, second-build reproducibility comparison, or conclusive current-artifact UEFI boot evidence has been produced. F-01 through F-03 remain open acceptance blockers.
+- Secret scanning/push protection and Dependabot settings remain unverified. ShellCheck SC2155 also requires a fresh exact-head run before being treated as an active finding.
+- **Decision: NOT APPROVED FOR MERGE.** The runtime acceptance blockers remain unchanged.
+
+The historical review sections above are retained as historical evidence; this section is the current-head status and supersedes older head/CI snapshots.
