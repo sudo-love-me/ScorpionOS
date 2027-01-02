@@ -1,0 +1,45 @@
+name: Research task
+description: Investigate a technical question or compare implementation options.
+title: "[RESEARCH] "
+labels:
+  - question
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Research question
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Options to compare
+    validations:
+      required: false
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Evaluation criteria
+      description: Consider security, privacy, compatibility, performance, licensing, maintenance, and recovery.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sources and findings
+      description: Link primary sources and distinguish facts from assumptions.
+    validations:
+      required: false
+  - type: textarea
+    id: recommendation
+    attributes:
+      label: Recommendation and unresolved questions
+    validations:
+      required: false
+  - type: input
+    id: requirement
+    attributes:
+      label: Related requirement or ADR
+      placeholder: "REQ-... or ADR-..."
+    validations:
+      required: false
